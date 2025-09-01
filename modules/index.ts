@@ -1,0 +1,29 @@
+import { mergeTypeDefs } from "@graphql-tools/merge"
+import { mergeResolvers } from "@graphql-tools/merge"
+
+// Type Defs
+import branchTypeDefs from "./branch/typeDefs"
+import sharedTypeDefs from "./shared/typeDefs"
+import departmentTypeDefs from "./department/typeDefs"
+
+// Resolvers
+import branchResolvers from "./branch/resolvers"
+import departmentResolvers from "./department/resolvers"
+import authTypeDefs from "./auth/typeDefs"
+import authResolvers from "./auth/resolvers"
+import userResolvers from "./user/resolvers"
+import userTypeDefs from "./user/typeDefs"
+
+export const typeDefs = mergeTypeDefs([
+  authTypeDefs,
+  sharedTypeDefs,
+  userTypeDefs,
+  branchTypeDefs,
+  departmentTypeDefs,
+])
+export const resolvers = mergeResolvers([
+  authResolvers,
+  userResolvers,
+  branchResolvers,
+  departmentResolvers,
+])
