@@ -6,6 +6,8 @@ export const FETCH_DEPARTMENT = gql`
       _id
       name
       status
+      createdAt
+      updatedAt
     }
   }
 `
