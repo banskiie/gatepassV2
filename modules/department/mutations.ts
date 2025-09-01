@@ -16,3 +16,12 @@ export const UPDATE_DEPARTMENT = gql`
     }
   }
 `
+
+export const CHANGE_DEPARTMENT_STATUS = gql`
+  mutation ChangeDepartmentStatus($_id: ID!, $status: Boolean!) {
+    changeDepartmentStatus(_id: $_id, status: $status) {
+      ok
+      message
+    }
+  }
+`

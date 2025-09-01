@@ -28,3 +28,37 @@ export const FETCH_DEPARTMENT_OPTIONS = gql`
     }
   }
 `
+
+export const FETCH_DEPARTMENT_TABLE = gql`
+  query FetchDepartmentTable(
+    $first: Int
+    $after: ID
+    $search: String
+    $filter: [Filter]
+    $sort: Sort
+  ) {
+    fetchDepartmentTable(
+      first: $first
+      after: $after
+      search: $search
+      filter: $filter
+      sort: $sort
+    ) {
+      edges {
+        cursor
+        node {
+          _id
+          name
+          status
+          createdAt
+          updatedAt
+        }
+      }
+      pageInfo {
+        total
+        hasNextPage
+        endCursor
+      }
+    }
+  }
+`

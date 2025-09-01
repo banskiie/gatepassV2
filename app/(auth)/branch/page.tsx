@@ -1,46 +1,20 @@
 "use client"
-import { GroupIcon, SettingsIcon } from "lucide-react"
-import { useCallback, useMemo, useState } from "react"
+import { useCallback, useEffect, useMemo, useState } from "react"
 import { ColumnDef, RowSelectionState } from "@tanstack/react-table"
-import { Button } from "@/components/ui/button"
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuGroup,
-  DropdownMenuLabel,
-  DropdownMenuSeparator,
-  DropdownMenuTrigger,
-  DropdownMenuItem,
-} from "@/components/ui/dropdown-menu"
 import { Checkbox } from "@/components/ui/checkbox"
 import ColumnFilter from "@/components/column-filter"
 import SortingHeader from "@/components/sorting-header"
 import SelectionHeader from "@/components/selection-header"
 import { DataTable } from "@/components/data-table"
 import DialogForm from "./dialogs/form"
-// import UpdateStatus from "./dialogs/status"
-// import SetBatchStatusDialog from "./dialogs/batch-status"
-// import ViewDialog from "./dialogs/view"
 import { IFilterState, ISortState } from "@/modules/shared/interfaces"
 import { useFetchBranchTable } from "@/modules/branch/hooks"
 import { IBranch } from "@/modules/branch/interfaces"
-import Link from "next/link"
-import {
-  ContextMenu,
-  ContextMenuCheckboxItem,
-  ContextMenuContent,
-  ContextMenuItem,
-  ContextMenuLabel,
-  ContextMenuRadioGroup,
-  ContextMenuRadioItem,
-  ContextMenuSeparator,
-  ContextMenuShortcut,
-  ContextMenuSub,
-  ContextMenuSubContent,
-  ContextMenuSubTrigger,
-  ContextMenuTrigger,
-} from "@/components/ui/context-menu"
 import ViewDialog from "./dialogs/view"
+import { toast } from "sonner"
+import { useSSE } from "@/components/layouts/sse"
+import StatusDialog from "./dialogs/status"
+import { cn } from "@/lib/utils"
 
 const Page = () => {
   // Page States
@@ -54,13 +28,14 @@ const Page = () => {
     key: "_id",
     order: "DESC",
   })
+  const { eventData, clearEventData } = useSSE()
   const {
     data: queryData,
     loading,
     fetchMore,
     refetch,
   } = useFetchBranchTable({
-    first: rows,
+    first: rows * (currentIndex + 1),
     search: searchKeyword,
     filter: filterState,
     sort: sortState,
@@ -68,19 +43,34 @@ const Page = () => {
 
   // Fetch Data
   const { data, pageInfo } = useMemo(() => {
-    const edges = queryData?.fetchBranchTable.edges || []
+    const edges = queryData?.fetchBranchTable.edges ?? []
+    const uniqueNodes = Array.from(
+      new Map(
+        edges.map(({ node }: { node: IBranch }) => [node._id, node])
+      ).values()
+    )
     return {
-      data: edges.map((edge: { node: IBranch }) => edge.node),
+      data: uniqueNodes,
       pageInfo: queryData?.fetchBranchTable.pageInfo,
     }
   }, [queryData])
 
   const refreshTable = useCallback(() => {
     refetch()
-    resetIndexes()
   }, [refetch])
 
-  const columns: ColumnDef<IBranch>[] = useMemo(
+  useEffect(() => {
+    if (eventData) {
+      const { type, payload } = eventData
+      if (type === "BRANCH_UPDATE" && payload.refetch) {
+        refetch()
+        if (performance.now()) toast.info(payload.message)
+      }
+      clearEventData()
+    }
+  }, [clearEventData, eventData, refetch])
+
+  const columns: ColumnDef<IBranch | any>[] = useMemo(
     () => [
       {
         id: "select",
@@ -115,7 +105,7 @@ const Page = () => {
             state={filterState}
             set={setFilterState}
             sortKey="name"
-            displayName="Filter Name"
+            displayName="Name"
             reset={resetIndexes}
           />
         ),
@@ -137,95 +127,81 @@ const Page = () => {
             state={filterState}
             set={setFilterState}
             sortKey="address"
-            displayName="Filter Address"
+            displayName="Address"
             reset={resetIndexes}
           />
         ),
         size: 450,
       },
       {
-        accessorKey: "actions",
-        header: "Actions",
+        accessorKey: "status",
+        header: () => (
+          <SortingHeader
+            displayName="Status"
+            sortKey="status"
+            state={sortState}
+            resetPages={resetIndexes}
+            set={setSortState}
+          />
+        ),
+        footer: () => (
+          <ColumnFilter
+            state={filterState}
+            set={setFilterState}
+            sortKey="status"
+            displayName="Status"
+            type="SELECT"
+            options={[
+              { value: "true", label: "Active" },
+              { value: "false", label: "Inactive" },
+            ]}
+            reset={resetIndexes}
+          />
+        ),
         cell: ({ row }) => {
-          const [open, setOpen] = useState<boolean>(false)
-
+          const status = row.original.status
           return (
-            <DropdownMenu
-              open={open}
-              onOpenChange={(isOpen) => setOpen(isOpen)}
-              modal
+            <span
+              className={cn(status ? "text-green-800" : "text-destructive")}
             >
-              <DropdownMenuTrigger asChild>
-                <Button variant="ghost" size="icon">
-                  <SettingsIcon />
-                </Button>
-              </DropdownMenuTrigger>
-              <DropdownMenuContent
-                className="max-w-40"
-                side="left"
-                align="start"
-              >
-                <DropdownMenuLabel>Settings</DropdownMenuLabel>
-                <DropdownMenuSeparator />
-                <DropdownMenuGroup>
-                  {/* <DropdownMenuItem asChild>
-                    <Link
-                      href={`/branch/${row.original._id}`}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                    >
-                      View
-                    </Link>
-                  </DropdownMenuItem> */}
-                  <ViewDialog id={row.original._id as string} />
-                  <DialogForm
-                    id={row.original._id as string}
-                    refetch={refreshTable}
-                  />
-                  {/* <ViewDialog
-                    id={row.original._id.toString()}
-                    onClose={onClose}
-                  />
-                  
-                  <DropdownMenuSeparator />
-                  <ResetPassword
-                    id={row.original._id.toString()}
-                    onClose={onClose}
-                  />
-                  <UpdateStatus
-                    id={row.original._id.toString()}
-                    status={row.original.isActive}
-                    onClose={() => onClose()}
-                  /> */}
-                </DropdownMenuGroup>
-              </DropdownMenuContent>
-            </DropdownMenu>
+              {status ? "Active" : "Inactive"}
+            </span>
           )
         },
         size: 20,
       },
     ],
-    [data, filterState, refreshTable, rowSelection, sortState]
+    [data, filterState, rowSelection, sortState]
   )
 
-  const nextPage = (after?: string) => {
+  const nextPage = async (after?: string) => {
     if (pageInfo?.hasNextPage && after) {
-      fetchMore({
+      // Wait until prev is not null or loading is false
+      if (!queryData || loading) {
+        // Optionally, you can show a loading indicator here
+        return
+      }
+      await fetchMore({
         variables: {
           first: rows,
           after,
           search: searchKeyword,
         },
-        updateQuery: (prev: any, { fetchMoreResult }: any) => {
+        updateQuery: (
+          prev: { fetchBranchTable: { edges: any[] } },
+          { fetchMoreResult }: any
+        ) => {
           if (!fetchMoreResult) return prev
+          // If prev is still null or loading, skip updating
+          if (!prev || loading) return prev
           return {
             fetchBranchTable: {
-              ...fetchMoreResult.fetchBranchTable,
+              ...fetchMoreResult?.fetchBranchTable,
               edges: [
-                ...prev.fetchBranchTable.edges,
-                ...fetchMoreResult.fetchBranchTable.edges,
+                ...prev?.fetchBranchTable?.edges,
+                ...fetchMoreResult.fetchBranchTable?.edges,
               ],
-              pageInfo: fetchMoreResult.fetchBranchTable.pageInfo, // Update pagination info
+              pageInfo: fetchMoreResult.fetchBranchTable?.pageInfo, // Update pagination info
             },
           }
         },
@@ -249,38 +225,6 @@ const Page = () => {
     resetIndexes()
   }
 
-  // const BatchMenu = () => {
-  //   const [open, setOpen] = useState<boolean>(false)
-  //   const onClose = () => {
-  //     setOpen(false)
-  //     refetch()
-  //   }
-  //   return (
-  //     <DropdownMenu
-  //       open={open}
-  //       onOpenChange={(isOpen) => setOpen(isOpen)}
-  //       modal
-  //     >
-  //       <DropdownMenuTrigger asChild>
-  //         <Button variant="outline">
-  //           <GroupIcon />
-  //           Batch
-  //         </Button>
-  //       </DropdownMenuTrigger>
-  //       <DropdownMenuContent className="max-w-32" side="left" align="start">
-  //         <DropdownMenuLabel>Batch</DropdownMenuLabel>
-  //         <DropdownMenuSeparator />
-  //         <DropdownMenuGroup>
-  //           <SetBatchStatusDialog
-  //             ids={Object.keys(rowSelection)}
-  //             onClose={onClose}
-  //           />
-  //         </DropdownMenuGroup>
-  //       </DropdownMenuContent>
-  //     </DropdownMenu>
-  //   )
-  // }
-
   return (
     <div className="h-full w-full flex flex-col gap-1 p-3">
       <span className="block text-2xl text-foreground font-semibold">
@@ -289,7 +233,7 @@ const Page = () => {
       <DataTable
         columns={columns}
         data={data}
-        loading={loading}
+        loading={!queryData && loading}
         rows={rows}
         onRowChange={onRowChange}
         nextPage={nextPage}
@@ -312,8 +256,20 @@ const Page = () => {
         setRowSelection={setRowSelection}
         rowSelection={rowSelection}
         actionButtons={<DialogForm refetch={refreshTable} />}
-        // batchMenu={<BatchMenu />}
         rowViewDialog={<ViewDialog row={true} />}
+        actionsMenu={[
+          {
+            title: "Settings",
+            items: [
+              <ViewDialog key="view" />,
+              <DialogForm key="edit" refetch={refreshTable} />,
+            ],
+          },
+          {
+            title: "",
+            items: [<StatusDialog key="status" />],
+          },
+        ]}
       />
     </div>
   )

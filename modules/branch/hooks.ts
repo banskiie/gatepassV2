@@ -4,7 +4,7 @@ import {
   FETCH_BRANCH_OPTIONS,
   FETCH_BRANCH_TABLE,
 } from "./queries"
-import { CREATE_BRANCH, UPDATE_BRANCH } from "./mutations"
+import { CREATE_BRANCH, UPDATE_BRANCH, CHANGE_BRANCH_STATUS } from "./mutations"
 import { useQuery, useMutation } from "@apollo/client/react"
 
 // Queries
@@ -49,3 +49,5 @@ export const useFetchBranchTable = ({
 // Mutations
 export const useCreateBranch = () => useMutation<any>(CREATE_BRANCH)
 export const useUpdateBranch = () => useMutation<any>(UPDATE_BRANCH)
+export const useChangeBranchStatus = () =>
+  useMutation<any>(CHANGE_BRANCH_STATUS)

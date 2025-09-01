@@ -33,7 +33,7 @@ import {
 import { BranchSchema } from "@/modules/branch/validation"
 
 const FormDialog = ({ id, refetch }: { id?: string; refetch?: () => void }) => {
-  const [open, setOpen] = useState(false)
+  const [open, setOpen] = useState<boolean>(false)
   const [isPending, startTransition] = useTransition()
   const { data } = useFetchBranch(id || undefined)
   const [create] = useCreateBranch()
@@ -59,7 +59,7 @@ const FormDialog = ({ id, refetch }: { id?: string; refetch?: () => void }) => {
           : await create({ variables: { input: payload } })
         if (res) {
           onClose()
-          if (refetch) refetch()
+          refetch?.()
         }
       } catch (error: any) {
         console.error(error)
@@ -73,7 +73,7 @@ const FormDialog = ({ id, refetch }: { id?: string; refetch?: () => void }) => {
   }
 
   return (
-    <Dialog open={open} onOpenChange={setOpen} modal>
+    <Dialog modal open={open} onOpenChange={setOpen}>
       {id ? (
         <DialogTrigger asChild>
           <DropdownMenuItem onSelect={(e) => e.preventDefault()}>

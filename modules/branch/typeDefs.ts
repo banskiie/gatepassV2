@@ -50,10 +50,6 @@ const branchTypeDefs = gql`
     updateBranch(input: UpdateBranchInput!): Response
     changeBranchStatus(_id: ID!, status: Boolean!): Response
   }
-
-  type Subscription {
-    branchCreated: String!
-  }
 `
 
 export default branchTypeDefs

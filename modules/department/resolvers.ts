@@ -1,9 +1,16 @@
 import { ObjectId } from "mongoose"
 import departmentService from "./services"
+import { IContext } from "../shared/interfaces"
+import { events } from "@/lib/events"
 
 const departmentResolvers = {
   Query: {
-    fetchDepartment: async (_: any, { _id }: { _id: ObjectId }) => {
+    fetchDepartment: async (
+      _: any,
+      { _id }: { _id: ObjectId },
+      ctx: IContext
+    ) => {
+      if (!ctx?.session) throw new Error("Unauthenticated")
       try {
         const department = await departmentService.fetchDepartmentById(_id)
         if (!department) throw new Error("Department not found")
@@ -13,24 +20,19 @@ const departmentResolvers = {
         throw new Error("Failed to fetch department")
       }
     },
-    fetchDepartments: async (
-      _: any,
-      { status = true, limit }: { status: boolean; limit: number }
-    ) => {
+    fetchDepartments: async (_: any, __: any, ctx: IContext) => {
+      if (!ctx?.session) throw new Error("Unauthenticated")
       try {
-        const filteredDepartments =
-          await departmentService.fetchAllDepartmentsByStatusAndLimit(
-            status,
-            limit
-          )
-        if (!filteredDepartments) throw new Error("No departments found")
-        return filteredDepartments
+        const departments = await departmentService.fetchAllDepartments()
+        if (!departments) throw new Error("No departments found")
+        return departments
       } catch (error) {
         console.error(error)
         throw new Error("Failed to fetch departments")
       }
     },
-    fetchDepartmentOptions: async () => {
+    fetchDepartmentOptions: async (_: any, __: any, ctx: IContext) => {
+      if (!ctx?.session) throw new Error("Unauthenticated")
       try {
         const options = await departmentService.fetchDepartmentOptions()
         if (!options) throw new Error("No department options found")
@@ -40,12 +42,53 @@ const departmentResolvers = {
         throw new Error("Failed to fetch department options")
       }
     },
+    fetchDepartmentTable: async (
+      _: any,
+      params: {
+        first?: number
+        after?: string
+        search?: string
+        filter?: [
+          { key: string; term: string; type: "TEXT" | "SELECT" | "DATE" }
+        ]
+        sort?: {
+          key: string
+          order: "ASC" | "DESC"
+        }
+      }
+    ) => {
+      try {
+        const departmentTable = await departmentService.fetchDepartmentTable(
+          params
+        )
+        if (!departmentTable) throw new Error("No department table data found")
+        return departmentTable
+      } catch (error) {
+        console.error(error)
+        throw new Error("Failed to fetch department table")
+      }
+    },
   },
   Mutation: {
-    createDepartment: async (_: any, { input }: { input: any }) => {
+    createDepartment: async (
+      _: any,
+      { input }: { input: any },
+      ctx: IContext
+    ) => {
+      if (!ctx?.session) throw new Error("Unauthenticated")
       try {
         const department = await departmentService.createDepartment(input)
         if (!department) throw new Error("Failed to create department")
+
+        // Push event
+        events.emit("update", {
+          type: "DEPARTMENT_UPDATE",
+          payload: {
+            refetch: true,
+            message: `${ctx.session.user.firstName} ${ctx.session.user.lastName} created a department: ${department.name}.`,
+          },
+        })
+
         return {
           ok: true,
           message: "Department created successfully",
@@ -55,13 +98,27 @@ const departmentResolvers = {
         throw new Error("Failed to create department")
       }
     },
-    updateDepartment: async (_: any, { input }: { input: any }) => {
+    updateDepartment: async (
+      _: any,
+      { input }: { input: any },
+      ctx: IContext
+    ) => {
+      if (!ctx?.session) throw new Error("Unauthenticated")
       try {
         const department = await departmentService.updateDepartment(
           input._id,
           input
         )
         if (!department) throw new Error("Failed to update department")
+
+        events.emit("update", {
+          type: "DEPARTMENT_UPDATE",
+          payload: {
+            refetch: true,
+            message: `${ctx.session.user.firstName} ${ctx.session.user.lastName} updated a department: ${department.name}.`,
+          },
+        })
+
         return {
           ok: true,
           message: "Department updated successfully",
@@ -73,14 +130,25 @@ const departmentResolvers = {
     },
     changeDepartmentStatus: async (
       _: any,
-      { _id, status }: { _id: ObjectId; status: boolean }
+      { _id, status }: { _id: ObjectId; status: boolean },
+      ctx: IContext
     ) => {
+      if (!ctx?.session) throw new Error("Unauthenticated")
       try {
         const department = await departmentService.changeDepartmentStatus(
           _id,
           status
         )
         if (!department) throw new Error("Failed to change department status")
+
+        events.emit("update", {
+          type: "DEPARTMENT_UPDATE",
+          payload: {
+            refetch: true,
+            message: `${ctx.session.user.firstName} ${ctx.session.user.lastName} updated a department: ${department.name}.`,
+          },
+        })
+
         return {
           ok: true,
           message: `Department status changed to ${status} successfully`,

@@ -17,7 +17,13 @@ import {
   TableRow,
 } from "@/components/ui/table"
 import { Input } from "@/components/ui/input"
-import { ChevronLeft, ChevronRight, Eraser, XIcon } from "lucide-react"
+import {
+  ChevronLeft,
+  ChevronRight,
+  Eraser,
+  SettingsIcon,
+  XIcon,
+} from "lucide-react"
 import { Button } from "@/components/ui/button"
 import {
   Select,
@@ -27,10 +33,19 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select"
-import React, { useEffect, useState } from "react"
+import React, { Fragment, useEffect, useState } from "react"
 import { DocumentNode } from "@apollo/client"
 import { Skeleton } from "@/components/ui/skeleton"
 import { IFilterState, ISortState } from "@/modules/shared/interfaces"
+import StatusDialog from "@/app/(auth)/branch/dialogs/status"
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuGroup,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "./ui/dropdown-menu"
 
 interface DataTableProps<TData, TValue> {
   columns: ColumnDef<TData, TValue>[]
@@ -59,6 +74,10 @@ interface DataTableProps<TData, TValue> {
   actionButtons?: React.ReactNode
   batchMenu?: React.ReactNode
   rowViewDialog?: React.ReactNode
+  actionsMenu: {
+    title: string
+    items: React.ReactNode[]
+  }[]
 }
 
 export const DataTable = <TData, TValue>({
@@ -83,6 +102,7 @@ export const DataTable = <TData, TValue>({
   actionButtons: addButton,
   batchMenu,
   rowViewDialog,
+  actionsMenu = [],
 }: DataTableProps<TData, TValue>) => {
   const [dataStore, setDataStore] = useState<TData[]>([])
   const [pagination, setPagination] = useState({
@@ -382,6 +402,87 @@ export const DataTable = <TData, TValue>({
                         )}
                       </TableCell>
                     ))}
+                    {actionsMenu?.length ? (
+                      <TableCell className="w-2">
+                        <DropdownMenu modal>
+                          <DropdownMenuTrigger asChild>
+                            <Button variant="ghost" size="icon">
+                              <SettingsIcon />
+                            </Button>
+                          </DropdownMenuTrigger>
+                          <DropdownMenuContent
+                            className="max-w-40"
+                            side="left"
+                            align="start"
+                          >
+                            {actionsMenu.map((menu, index) => {
+                              return (
+                                <Fragment key={index}>
+                                  {index > 0 && <DropdownMenuSeparator />}
+                                  {menu.title != "" && (
+                                    <>
+                                      <DropdownMenuLabel>
+                                        {menu.title}
+                                      </DropdownMenuLabel>
+                                      <DropdownMenuSeparator />
+                                    </>
+                                  )}
+                                  {menu.items.map((a) =>
+                                    React.cloneElement(
+                                      a as React.ReactElement<any>,
+                                      {
+                                        id: row.original._id,
+                                      }
+                                    )
+                                  )}
+                                </Fragment>
+                              )
+                            })}
+                            {/* <DropdownMenuLabel>Settings</DropdownMenuLabel>
+                            <DropdownMenuSeparator />
+                            <DropdownMenuGroup>
+                              {actionsMenu.map((a) =>
+                                React.cloneElement(
+                                  a as React.ReactElement<any>,
+                                  {
+                                    id: row.original._id,
+                                  }
+                                )
+                              )}
+                            </DropdownMenuGroup> */}
+                          </DropdownMenuContent>
+                        </DropdownMenu>
+                      </TableCell>
+                    ) : undefined}
+                    {/* {actionsMenu?.length > 0 ? (
+                      <TableCell className="w-2">
+                        <DropdownMenu modal>
+                          <DropdownMenuTrigger asChild>
+                            <Button variant="ghost" size="icon">
+                              <SettingsIcon />
+                            </Button>
+                          </DropdownMenuTrigger>
+                          <DropdownMenuContent
+                            className="max-w-40"
+                            side="left"
+                            align="start"
+                          >
+                            <DropdownMenuLabel>Settings</DropdownMenuLabel>
+                            <DropdownMenuSeparator />
+                            <DropdownMenuGroup>
+                              {actionsMenu.map((a) =>
+                                React.cloneElement(
+                                  a as React.ReactElement<any>,
+                                  {
+                                    id: row.original._id,
+                                  }
+                                )
+                              )}
+                            </DropdownMenuGroup>
+                          </DropdownMenuContent>
+                        </DropdownMenu>
+                      </TableCell>
+                    ) : undefined} */}
                   </TableRow>
                 ))
               if (data.length === 0)

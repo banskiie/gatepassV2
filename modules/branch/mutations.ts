@@ -16,3 +16,12 @@ export const UPDATE_BRANCH = gql`
     }
   }
 `
+
+export const CHANGE_BRANCH_STATUS = gql`
+  mutation ChangeBranchStatus($_id: ID!, $status: Boolean!) {
+    changeBranchStatus(_id: $_id, status: $status) {
+      ok
+      message
+    }
+  }
+`

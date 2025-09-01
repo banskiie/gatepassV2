@@ -1,7 +1,7 @@
 import { ObjectId } from "mongoose"
 import branchService from "./services"
 import { IContext } from "../shared/interfaces"
-import pubsub from "@/lib/pubsub"
+import { events } from "@/lib/events"
 
 const branchResolvers = {
   Query: {
@@ -69,8 +69,16 @@ const branchResolvers = {
       try {
         const branch = await branchService.createBranch(input)
         if (!branch) throw new Error("Failed to create branch")
-        // publish subscription event
-        pubsub.emit("BRANCH_CREATED", "A new branch was created!")
+
+        // Push event
+        events.emit("update", {
+          type: "BRANCH_UPDATE",
+          payload: {
+            refetch: true,
+            message: `${ctx.session.user.firstName} ${ctx.session.user.lastName} created a branch: ${branch.name}.`,
+          },
+        })
+
         return {
           ok: true,
           message: "Branch created successfully",
@@ -85,6 +93,15 @@ const branchResolvers = {
       try {
         const branch = await branchService.updateBranch(input._id, input)
         if (!branch) throw new Error("Failed to update branch")
+
+        events.emit("update", {
+          type: "BRANCH_UPDATE",
+          payload: {
+            refetch: true,
+            message: `${ctx.session.user.firstName} ${ctx.session.user.lastName} updated a branch: ${branch.name}.`,
+          },
+        })
+
         return {
           ok: true,
           message: "Branch updated successfully",
@@ -103,6 +120,15 @@ const branchResolvers = {
       try {
         const branch = await branchService.changeBranchStatus(_id, status)
         if (!branch) throw new Error("Failed to change branch status")
+
+        events.emit("update", {
+          type: "BRANCH_UPDATE",
+          payload: {
+            refetch: true,
+            message: `${ctx.session.user.firstName} ${ctx.session.user.lastName} updated a branch: ${branch.name}.`,
+          },
+        })
+
         return {
           ok: true,
           message: `Branch status changed to ${status} successfully`,
@@ -111,28 +137,6 @@ const branchResolvers = {
         console.error(error)
         throw new Error("Failed to change branch status")
       }
-    },
-  },
-  Subscription: {
-    branchCreated: {
-      subscribe: async function* () {
-        const queue: string[] = []
-        const handler = (payload: string) => queue.push(payload)
-
-        pubsub.on("BRANCH_CREATED", handler)
-
-        try {
-          while (true) {
-            if (queue.length === 0) {
-              await new Promise((res) => setTimeout(res, 100)) // poll
-              continue
-            }
-            yield { branchCreated: queue.shift() }
-          }
-        } finally {
-          pubsub.off("BRANCH_CREATED", handler)
-        }
-      },
     },
   },
 }

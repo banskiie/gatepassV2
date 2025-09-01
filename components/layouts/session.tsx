@@ -4,6 +4,7 @@ import { SessionProvider } from "next-auth/react"
 import { Toaster } from "sonner"
 import { ApolloClient, InMemoryCache, HttpLink } from "@apollo/client"
 import { ApolloProvider } from "@apollo/client/react"
+import { SSEProvider } from "./sse"
 
 const client = new ApolloClient({
   cache: new InMemoryCache(),
@@ -18,10 +19,12 @@ const SessionLayout = ({
   children: React.ReactNode
 }>) => (
   <SessionProvider>
-    <ApolloProvider client={client}>
-      {children}
-      <Toaster richColors theme="light" visibleToasts={5} expand />
-    </ApolloProvider>
+    <SSEProvider>
+      <ApolloProvider client={client}>
+        {children}
+        <Toaster richColors theme="light" visibleToasts={5} expand />
+      </ApolloProvider>
+    </SSEProvider>
   </SessionProvider>
 )
 
