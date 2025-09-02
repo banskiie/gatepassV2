@@ -16,3 +16,11 @@ export const UPDATE_USER = gql`
     }
   }
 `
+export const CHANGE_USER_STATUS = gql`
+  mutation ChangeUserStatus($_id: ID!, $status: Boolean!) {
+    changeUserStatus(_id: $_id, status: $status) {
+      ok
+      message
+    }
+  }
+`

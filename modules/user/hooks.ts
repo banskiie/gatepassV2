@@ -1,29 +1,62 @@
-import { FETCH_USER, FETCH_ALL_USERS, FETCH_USER_OPTIONS } from "./queries"
-import { CREATE_USER, UPDATE_USER } from "./mutations"
-import { useQuery, useMutation, useLazyQuery } from "@apollo/client/react"
-import { ObjectId } from "mongoose"
-import { IUserInput } from "./interfaces"
+import {
+  FETCH_USER,
+  FETCH_ALL_USERS,
+  FETCH_USER_OPTIONS,
+  FETCH_USER_TABLE,
+  FETCH_APPROVER_OPTIONS,
+  FETCH_ENDORSER_OPTIONS,
+} from "./queries"
+import { CHANGE_USER_STATUS, CREATE_USER, UPDATE_USER } from "./mutations"
+import { useQuery, useMutation } from "@apollo/client/react"
 
-export const useFetchUser = (_id: ObjectId) =>
-  useQuery<Document>(FETCH_USER, {
+export const useFetchUser = (_id?: string) =>
+  useQuery<any>(FETCH_USER, {
     variables: { _id },
     skip: !_id,
     fetchPolicy: "network-only",
   })
 export const useFetchAllUsers = () =>
-  useQuery<Document>(FETCH_ALL_USERS, {
+  useQuery<any>(FETCH_ALL_USERS, {
     fetchPolicy: "network-only",
   })
 export const useFetchUserOptions = () =>
-  useQuery<Document>(FETCH_USER_OPTIONS, {
+  useQuery<any>(FETCH_USER_OPTIONS, {
     fetchPolicy: "network-only",
   })
-export const useCreateUser = (input: IUserInput) =>
-  useMutation<Document>(CREATE_USER, { variables: { input } })
-export const useUpdateUser = (input: IUserInput) =>
-  useMutation<Document>(UPDATE_USER, { variables: { input } })
+export const useFetchApproverOptions = () =>
+  useQuery<any>(FETCH_APPROVER_OPTIONS, {
+    fetchPolicy: "network-only",
+  })
+export const useFetchEndorserOptions = () =>
+  useQuery<any>(FETCH_ENDORSER_OPTIONS, {
+    fetchPolicy: "network-only",
+  })
 
-export const useFetchAllUserByClick = () =>
-  useLazyQuery<Document>(FETCH_ALL_USERS, {
+export const useFetchUserTable = ({
+  first,
+  after,
+  search,
+  filter,
+  sort,
+}: {
+  first: number
+  after?: string
+  search?: string
+  filter?: any[]
+  sort?: any
+}) =>
+  useQuery<any>(FETCH_USER_TABLE, {
+    variables: {
+      first,
+      after,
+      search,
+      filter,
+      sort,
+    },
     fetchPolicy: "network-only",
   })
+
+// Mutations
+export const useCreateUser = () => useMutation<any>(CREATE_USER)
+export const useUpdateUser = () => useMutation<any>(UPDATE_USER)
+export const useChangeUserStatus = () => useMutation<any>(CHANGE_USER_STATUS)

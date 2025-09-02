@@ -24,11 +24,31 @@ const userTypeDefs = gql`
     updatedAt: DateTime
   }
 
+  type UserNode {
+    _id: ID!
+    firstName: String!
+    lastName: String!
+    username: String!
+    role: Role!
+    status: Boolean
+    approverType: [PassType]
+    endorserType: [PassType]
+  }
+
+  type UserEdge {
+    node: UserNode!
+    cursor: String!
+  }
+
+  type UserConnection {
+    edges: [UserEdge]
+    pageInfo: PageInfo
+  }
+
   input CreateUserInput {
     firstName: String!
     lastName: String!
     username: String!
-    password: String!
     branch: ID!
     role: Role!
     canCreateForGuest: Boolean
@@ -46,7 +66,6 @@ const userTypeDefs = gql`
     firstName: String
     lastName: String
     username: String
-    password: String
     branch: ID
     role: Role
     canCreateForGuest: Boolean
@@ -57,13 +76,21 @@ const userTypeDefs = gql`
     endorserType: [PassType]
     approvers: [ID]
     endorsers: [ID]
-    address: String
   }
 
   type Query {
     fetchUser(_id: ID!): User
-    fetchUsers(status: Boolean = true, limit: Int = 10): [User]
+    fetchUsers: [User]
     fetchUserOptions: [Option]
+    fetchApproverOptions: [Option]
+    fetchEndorserOptions: [Option]
+    fetchUserTable(
+      first: Int = 10
+      after: ID
+      search: String
+      filter: [Filter]
+      sort: Sort
+    ): UserConnection
   }
 
   type Mutation {

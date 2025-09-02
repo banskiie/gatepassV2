@@ -1,0 +1,195 @@
+import { DialogHeader, DialogFooter } from "@/components/ui/dialog"
+import {
+  Dialog,
+  DialogTrigger,
+  DialogContent,
+  DialogTitle,
+  DialogDescription,
+  DialogClose,
+} from "@/components/ui/dialog"
+import { DropdownMenuItem } from "@/components/ui/dropdown-menu"
+import React from "react"
+import { Button } from "@/components/ui/button"
+import { Label } from "@/components/ui/label"
+import { useFetchUser } from "@/modules/user/hooks"
+import { formatDate } from "date-fns"
+import { Skeleton } from "@/components/ui/skeleton"
+import TypeBadge from "@/components/type-badge"
+import { IUser } from "@/modules/user/interfaces"
+
+export default function ViewDialog({
+  id,
+  open,
+  setOpen,
+  row,
+}: {
+  id?: string
+  open?: boolean
+  setOpen?: React.Dispatch<React.SetStateAction<boolean>>
+  row?: boolean
+}) {
+  const { data, loading } = useFetchUser(id)
+  const user = data?.fetchUser
+
+  return (
+    <Dialog modal open={open} onOpenChange={setOpen}>
+      {!row ? (
+        <DialogTrigger asChild>
+          <DropdownMenuItem onSelect={(e) => e.preventDefault()}>
+            View
+          </DropdownMenuItem>
+        </DialogTrigger>
+      ) : null}
+      <DialogContent>
+        <DialogHeader>
+          <DialogTitle>View User</DialogTitle>
+          <DialogDescription>Current User Information</DialogDescription>
+        </DialogHeader>
+        <div className="grid grid-cols-2 gap-2 max-h-96 overflow-y-auto">
+          <div className="flex flex-col gap-0.5 col-span-2">
+            <Label>Name</Label>
+            {loading ? (
+              <Skeleton className="h-5 w-full" />
+            ) : (
+              <span className="block text-muted-foreground text-sm">
+                {user?.lastName}, {user?.firstName}
+              </span>
+            )}
+          </div>
+          <div className="flex flex-col gap-0.5 col-span-2">
+            <Label>Username</Label>
+            {loading ? (
+              <Skeleton className="h-5 w-full" />
+            ) : (
+              <span className="block text-muted-foreground text-sm">
+                {user?.username}
+              </span>
+            )}
+          </div>
+          <div className="flex flex-col gap-0.5 col-span-2">
+            <Label>Branch</Label>
+            {loading ? (
+              <Skeleton className="h-5 w-full" />
+            ) : (
+              <span className="block text-muted-foreground text-sm">
+                {user?.branch?.name}
+              </span>
+            )}
+          </div>
+          <div className="flex flex-col gap-0.5 col-span-2">
+            <Label>Department</Label>
+            {loading ? (
+              <Skeleton className="h-5 w-full" />
+            ) : (
+              <span className="block text-muted-foreground text-sm">
+                {user?.department?.name}
+              </span>
+            )}
+          </div>
+          {user?.approverType.length ? (
+            <div className="flex flex-col gap-0.5 col-span-2">
+              <Label>Approver Type</Label>
+              {loading ? (
+                <Skeleton className="h-5 w-full" />
+              ) : (
+                <div className="flex flex-col gap-0.5">
+                  {user?.approverType?.map((t: string) => (
+                    <TypeBadge key={t} type={t} />
+                  ))}
+                </div>
+              )}
+            </div>
+          ) : null}
+          {user?.endorserType.length ? (
+            <div className="flex flex-col gap-0.5 col-span-2">
+              <Label>Endorser Type</Label>
+              {loading ? (
+                <Skeleton className="h-5 w-full" />
+              ) : (
+                <div className="flex flex-col gap-0.5">
+                  {user?.endorserType?.map((t: string) => (
+                    <TypeBadge key={t} type={t} />
+                  ))}
+                </div>
+              )}
+            </div>
+          ) : null}
+          {user?.approvers.length ? (
+            <div className="flex flex-col gap-0.5 col-span-2">
+              <Label>Approvers</Label>
+              {loading ? (
+                <Skeleton className="h-5 w-full" />
+              ) : (
+                <span className="block text-muted-foreground text-sm">
+                  {user?.approvers
+                    ?.map((a: IUser) => a.firstName + " " + a.lastName)
+                    .join(", ")}
+                </span>
+              )}
+            </div>
+          ) : null}
+          {user?.endorsers.length ? (
+            <div className="flex flex-col gap-0.5 col-span-2">
+              <Label>Endorsers</Label>
+              {loading ? (
+                <Skeleton className="h-5 w-full" />
+              ) : (
+                <span className="block text-muted-foreground text-sm">
+                  {user?.endorsers
+                    ?.map((a: IUser) => a.firstName + " " + a.lastName)
+                    .join(", ")}
+                </span>
+              )}
+            </div>
+          ) : null}
+          {user?.approverSubordinates.length ? (
+            <div className="flex flex-col gap-0.5 col-span-2">
+              <Label>Approver Subordinates</Label>
+              {loading ? (
+                <Skeleton className="h-5 w-full" />
+              ) : (
+                <span className="block text-muted-foreground text-sm">
+                  {user?.approverSubordinates
+                    ?.map((a: IUser) => a.firstName + " " + a.lastName)
+                    .join(", ")}
+                </span>
+              )}
+            </div>
+          ) : null}
+
+          <div className="flex flex-col gap-0.5 col-span-2">
+            <Label>Status</Label>
+            {loading ? (
+              <Skeleton className="h-5 w-full" />
+            ) : (
+              <span className="block text-muted-foreground text-sm">
+                {user?.status ? "Active" : "Inactive"}
+              </span>
+            )}
+          </div>
+          {user?.createdAt ? (
+            <div className="flex flex-col gap-0.5 col-span-2">
+              <Label>Created Date</Label>
+              <span className="block text-muted-foreground text-sm">
+                {formatDate(user?.createdAt, "PPpp")}
+              </span>
+            </div>
+          ) : null}
+          {user?.updatedAt ? (
+            <div className="flex flex-col gap-0.5 col-span-2">
+              <Label>Updated Date</Label>
+              <span className="block text-muted-foreground text-sm">
+                {formatDate(user?.updatedAt, "PPpp")}
+              </span>
+            </div>
+          ) : null}
+        </div>
+        <DialogFooter>
+          <DialogClose asChild>
+            <Button variant="outline">Close</Button>
+          </DialogClose>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  )
+}

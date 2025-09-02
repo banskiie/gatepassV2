@@ -1,6 +1,7 @@
 import { ObjectId } from "mongoose"
 import authService from "./services"
 import { IContext } from "../shared/interfaces"
+import { events } from "@/lib/events"
 
 const authResolvers = {
   Mutation: {
@@ -28,8 +29,20 @@ const authResolvers = {
     ) => {
       if (!ctx?.session) throw new Error("Unauthenticated")
       try {
-        const result = await authService.changePassword(_id, newPassword)
-        if (!result) throw new Error("Failed to change password")
+        const user = await authService.changePassword(_id, newPassword)
+        if (!user) throw new Error("Failed to change password")
+        events.emit("update", {
+          type: "USER_UPDATE",
+          payload: {
+            refetch: true,
+            message:
+              user?._id != ctx.session.user._id
+                ? `${ctx.session.user.firstName} ${ctx.session.user.lastName} changed the password for user: ${user.firstName} ${user.lastName}.`
+                : `${user.firstName} ${user.lastName} changed their password.`,
+            roles: ["admin", "hr"],
+            receivers: [user._id.toString()],
+          },
+        })
         return {
           ok: true,
           message: "Password change successfully",

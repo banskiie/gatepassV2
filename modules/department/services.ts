@@ -11,7 +11,7 @@ const fetchAllDepartments = async () => Department.find()
 
 // Fetch Department Options
 const fetchDepartmentOptions = async () => {
-  const departments = await fetchAllDepartments()
+  const departments = await Department.find({ status: true })
   return departments.map((department) => ({
     label: department.name,
     value: department._id,

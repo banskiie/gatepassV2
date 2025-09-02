@@ -76,6 +76,8 @@ const branchResolvers = {
           payload: {
             refetch: true,
             message: `${ctx.session.user.firstName} ${ctx.session.user.lastName} created a branch: ${branch.name}.`,
+            roles: ["admin", "hr"],
+            receivers: [],
           },
         })
 
@@ -94,11 +96,14 @@ const branchResolvers = {
         const branch = await branchService.updateBranch(input._id, input)
         if (!branch) throw new Error("Failed to update branch")
 
+        // Push event
         events.emit("update", {
           type: "BRANCH_UPDATE",
           payload: {
             refetch: true,
             message: `${ctx.session.user.firstName} ${ctx.session.user.lastName} updated a branch: ${branch.name}.`,
+            roles: ["admin", "hr"],
+            receivers: [],
           },
         })
 
@@ -126,6 +131,8 @@ const branchResolvers = {
           payload: {
             refetch: true,
             message: `${ctx.session.user.firstName} ${ctx.session.user.lastName} updated a branch: ${branch.name}.`,
+            roles: ["admin", "hr"],
+            receivers: [],
           },
         })
 

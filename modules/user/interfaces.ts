@@ -1,5 +1,5 @@
 import { Document, ObjectId } from "mongoose"
-import { TPass, TRole } from "../shared/interfaces"
+import { IPageInfo, TPass, TRole } from "../shared/interfaces"
 import { IBranch } from "../branch/interfaces"
 import { IDepartment } from "../department/interfaces"
 
@@ -16,6 +16,8 @@ export interface IUser extends Document {
   department: IDepartment
   approverType: TPass[]
   endorserType: TPass[]
+  approverSubordinates?: IUser[]
+  endorserSubordinates?: IUser[]
   approvers: IUser[]
   endorsers: IUser[]
   status: boolean
@@ -37,4 +39,25 @@ export interface IUserInput extends Request {
   approvers: ObjectId[]
   endorsers: ObjectId[]
   status: boolean
+}
+
+export interface IUserNode {
+  id: ObjectId
+  firstName: string
+  lastName: string
+  username: string
+  approverType: TPass[]
+  endorserType: TPass[]
+  role: TRole
+  status: boolean
+}
+
+export interface IUserEdge {
+  node: IUserNode
+  cursor: string
+}
+
+export interface IUserConnection {
+  edges: IUserEdge[]
+  pageInfo: IPageInfo
 }

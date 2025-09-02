@@ -32,3 +32,9 @@ export interface IPageInfo {
   hasNextPage: boolean
   endCursor: string | null
 }
+
+// Dropdown Menu
+export interface IOption {
+  value: string
+  label: string
+}

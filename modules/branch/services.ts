@@ -7,11 +7,11 @@ import { startOfDay, parseISO, endOfDay } from "date-fns"
 const fetchBranchById = async (id: ObjectId) => Branch.findById(id)
 
 // Fetch All Branches
-const fetchAllBranches = async () => Branch.find()
+const fetchAllBranches = async () => await Branch.find()
 
 // Fetch Branch Options
 const fetchBranchOptions = async () => {
-  const branches = await fetchAllBranches()
+  const branches = await Branch.find({ status: true })
   return branches.map((branch) => ({
     label: branch.name,
     value: branch._id,

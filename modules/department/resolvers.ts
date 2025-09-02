@@ -55,8 +55,10 @@ const departmentResolvers = {
           key: string
           order: "ASC" | "DESC"
         }
-      }
+      },
+      ctx: IContext
     ) => {
+      if (!ctx?.session) throw new Error("Unauthenticated")
       try {
         const departmentTable = await departmentService.fetchDepartmentTable(
           params

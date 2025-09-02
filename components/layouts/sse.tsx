@@ -34,9 +34,10 @@ export function SSEProvider({ children }: { children: ReactNode }) {
     source.onmessage = (e) => {
       try {
         const data = JSON.parse(e.data)
+
         if (
           data?.payload?.roles.includes(user?.role) ||
-          data?.payload?.receivers.includes(user?.id)
+          data?.payload?.receivers.includes(user?._id)
         )
           toast.info(data?.payload?.message)
         setEventData(data)

@@ -37,11 +37,9 @@ import React, { Fragment, useEffect, useState } from "react"
 import { DocumentNode } from "@apollo/client"
 import { Skeleton } from "@/components/ui/skeleton"
 import { IFilterState, ISortState } from "@/modules/shared/interfaces"
-import StatusDialog from "@/app/(auth)/branch/dialogs/status"
 import {
   DropdownMenu,
   DropdownMenuContent,
-  DropdownMenuGroup,
   DropdownMenuLabel,
   DropdownMenuSeparator,
   DropdownMenuTrigger,

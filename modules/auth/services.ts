@@ -12,7 +12,9 @@ const loginUser = async (username: string, password: string) => {
   const doesPasswordMatch = await bcrypt.compare(password, user.password)
   if (!doesPasswordMatch) throw new Error("Invalid password")
   const { password: removedPassword, ...authUser } = user.toObject()
-  return authUser
+  const approverSubordinates = await User.find({ approvers: user._id })
+  const endorserSubordinates = await User.find({ endorsers: user._id })
+  return { ...authUser, approverSubordinates, endorserSubordinates }
 }
 
 // Change Password

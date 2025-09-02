@@ -29,6 +29,16 @@ export const FETCH_USER = gql`
         _id
         name
       }
+      approverSubordinates {
+        _id
+        firstName
+        lastName
+      }
+      endorserSubordinates {
+        _id
+        firstName
+        lastName
+      }
       canCreateForGuest
       sendEmailNotifs
       status
@@ -52,6 +62,61 @@ export const FETCH_USER_OPTIONS = gql`
     fetchUserOptions {
       label
       value
+    }
+  }
+`
+
+export const FETCH_APPROVER_OPTIONS = gql`
+  query FetchApproverOptions {
+    fetchApproverOptions {
+      label
+      value
+    }
+  }
+`
+
+export const FETCH_ENDORSER_OPTIONS = gql`
+  query FetchEndorserOptions {
+    fetchEndorserOptions {
+      label
+      value
+    }
+  }
+`
+
+export const FETCH_USER_TABLE = gql`
+  query FetchUserTable(
+    $first: Int
+    $after: ID
+    $search: String
+    $filter: [Filter]
+    $sort: Sort
+  ) {
+    fetchUserTable(
+      first: $first
+      after: $after
+      search: $search
+      filter: $filter
+      sort: $sort
+    ) {
+      edges {
+        cursor
+        node {
+          _id
+          firstName
+          lastName
+          username
+          role
+          status
+          approverType
+          endorserType
+        }
+      }
+      pageInfo {
+        total
+        hasNextPage
+        endCursor
+      }
     }
   }
 `

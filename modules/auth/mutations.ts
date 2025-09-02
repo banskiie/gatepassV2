@@ -20,12 +20,26 @@ export const LOGIN = gql`
           _id
           name
         }
+        department {
+          _id
+          name
+        }
         approvers {
           _id
           firstName
           lastName
         }
         endorsers {
+          _id
+          firstName
+          lastName
+        }
+        approverSubordinates {
+          _id
+          firstName
+          lastName
+        }
+        endorserSubordinates {
           _id
           firstName
           lastName
