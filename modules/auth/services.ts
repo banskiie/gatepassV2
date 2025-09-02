@@ -5,7 +5,7 @@ import userService from "../user/services"
 
 // Login
 const loginUser = async (username: string, password: string) => {
-  const user = await User.findOne({ username }).populate(
+  const user = await User.findOne({ username, status: true }).populate(
     "branch department approvers endorsers"
   )
   if (!user) throw new Error("User not found")

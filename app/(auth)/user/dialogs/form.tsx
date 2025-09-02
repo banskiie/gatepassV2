@@ -18,6 +18,7 @@ import {
   FormLabel,
   FormControl,
   FormMessage,
+  FormDescription,
 } from "@/components/ui/form"
 import { Input } from "@/components/ui/input"
 import { zodResolver } from "@hookform/resolvers/zod"
@@ -857,7 +858,15 @@ const FormDialog = ({ id, refetch }: { id?: string; refetch?: () => void }) => {
                         <FormMessage />
                         <div className="flex flex-wrap gap-1">
                           {field.value.map((val: string, idx: number) => (
-                            <Badge key={idx}>
+                            <Badge
+                              onClick={() =>
+                                field.onChange((prev: string[]) =>
+                                  prev.filter((v) => v !== val)
+                                )
+                              }
+                              className="cursor-pointer hover:bg-primary/80"
+                              key={idx}
+                            >
                               {
                                 approverOptions.find(
                                   (o: IOption) => o.value === val
@@ -981,7 +990,15 @@ const FormDialog = ({ id, refetch }: { id?: string; refetch?: () => void }) => {
                         <FormMessage />
                         <div className="flex flex-wrap gap-1">
                           {field.value.map((val: string, idx: number) => (
-                            <Badge key={idx}>
+                            <Badge
+                              onClick={() =>
+                                field.onChange((prev: string[]) =>
+                                  prev.filter((v) => v !== val)
+                                )
+                              }
+                              className="cursor-pointer hover:bg-primary/80"
+                              key={idx}
+                            >
                               {
                                 endorserOptions.find(
                                   (o: IOption) => o.value === val
