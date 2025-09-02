@@ -63,10 +63,7 @@ const Page = () => {
   useEffect(() => {
     if (eventData) {
       const { type, payload } = eventData
-      if (type === "DEPARTMENT_UPDATE" && payload.refetch) {
-        refetch()
-        if (performance.now()) toast.info(payload.message)
-      }
+      if (type === "DEPARTMENT_UPDATE" && payload.refetch) refetch()
       clearEventData()
     }
   }, [clearEventData, eventData, refetch])

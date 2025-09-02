@@ -86,6 +86,8 @@ const departmentResolvers = {
           payload: {
             refetch: true,
             message: `${ctx.session.user.firstName} ${ctx.session.user.lastName} created a department: ${department.name}.`,
+            roles: ["admin", "hr"],
+            receivers: [],
           },
         })
 
@@ -116,6 +118,8 @@ const departmentResolvers = {
           payload: {
             refetch: true,
             message: `${ctx.session.user.firstName} ${ctx.session.user.lastName} updated a department: ${department.name}.`,
+            roles: ["admin", "hr"],
+            receivers: [],
           },
         })
 
@@ -146,6 +150,8 @@ const departmentResolvers = {
           payload: {
             refetch: true,
             message: `${ctx.session.user.firstName} ${ctx.session.user.lastName} updated a department: ${department.name}.`,
+            roles: ["admin", "hr"],
+            receivers: [],
           },
         })
 

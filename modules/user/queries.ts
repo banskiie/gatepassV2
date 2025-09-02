@@ -4,7 +4,36 @@ export const FETCH_USER = gql`
   query FetchUser($_id: ID!) {
     fetchUser(_id: $_id) {
       _id
+      username
       firstName
+      lastName
+      email
+      role
+      approvers {
+        _id
+        firstName
+        lastName
+      }
+      endorsers {
+        _id
+        firstName
+        lastName
+      }
+      approverType
+      endorserType
+      branch {
+        _id
+        name
+      }
+      department {
+        _id
+        name
+      }
+      canCreateForGuest
+      sendEmailNotifs
+      status
+      createdAt
+      updatedAt
     }
   }
 `

@@ -17,6 +17,8 @@ const userTypeDefs = gql`
     endorserType: [PassType]
     approvers: [User]
     endorsers: [User]
+    approverSubordinates: [User]
+    endorserSubordinates: [User]
     status: Boolean
     createdAt: DateTime
     updatedAt: DateTime

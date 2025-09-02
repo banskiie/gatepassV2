@@ -1,5 +1,5 @@
 "use client"
-
+import { useSession } from "next-auth/react"
 import {
   createContext,
   useContext,
@@ -7,6 +7,7 @@ import {
   useState,
   ReactNode,
 } from "react"
+import { toast } from "sonner"
 
 type SSEEvent = {
   type: string
@@ -25,13 +26,19 @@ const SSEContext = createContext<SSEContextType>({
 
 export function SSEProvider({ children }: { children: ReactNode }) {
   const [eventData, setEventData] = useState<SSEEvent>()
+  const { data: session }: any = useSession()
+  const user = session?.user
 
   useEffect(() => {
     const source = new EventSource("/api/sse")
-
     source.onmessage = (e) => {
       try {
         const data = JSON.parse(e.data)
+        if (
+          data?.payload?.roles.includes(user?.role) ||
+          data?.payload?.receivers.includes(user?.id)
+        )
+          toast.info(data?.payload?.message)
         setEventData(data)
       } catch (err) {
         console.error("Failed to parse SSE message", err)
@@ -44,7 +51,7 @@ export function SSEProvider({ children }: { children: ReactNode }) {
     }
 
     return () => source.close()
-  }, [])
+  }, [user])
 
   return (
     <SSEContext.Provider
