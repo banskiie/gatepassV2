@@ -18,6 +18,7 @@ import { cn } from "@/lib/utils"
 import { format } from "date-fns"
 import TypeBadge from "@/components/type-badge"
 import { Badge } from "@/components/ui/badge"
+import StatusBadge from "@/components/status-badge"
 
 const Page = () => {
   // Page States
@@ -179,7 +180,7 @@ const Page = () => {
             </div>
           )
         },
-        size: 150,
+        size: 200,
       },
       {
         accessorKey: "gatepassType",
@@ -198,6 +199,13 @@ const Page = () => {
             set={setFilterState}
             sortKey="gatepassType"
             displayName="Type"
+            type="SELECT"
+            options={[
+              { value: "itinerary", label: "Itinerary" },
+              { value: "vehicle", label: "Vehicle" },
+              { value: "emergency", label: "Emergency" },
+              { value: "sick_leave", label: "Sick Leave" },
+            ]}
             reset={resetIndexes}
           />
         ),
@@ -211,7 +219,7 @@ const Page = () => {
             </div>
           )
         },
-        size: 20,
+        size: 40,
       },
       {
         accessorKey: "purposes",
@@ -237,7 +245,7 @@ const Page = () => {
             </div>
           )
         },
-        size: 150,
+        size: 200,
       },
       {
         accessorKey: "expectedDeparture",
@@ -256,6 +264,7 @@ const Page = () => {
             set={setFilterState}
             sortKey="expectedDeparture"
             displayName="Departure"
+            type="DATE"
             reset={resetIndexes}
           />
         ),
@@ -281,12 +290,25 @@ const Page = () => {
             state={filterState}
             set={setFilterState}
             sortKey="requestStatus"
+            type="SELECT"
+            options={[
+              { value: "pending", label: "Pending" },
+              { value: "endorsed", label: "Endorsed" },
+              { value: "approved", label: "Approved" },
+              { value: "departed", label: "Departed" },
+              { value: "completed", label: "Completed" },
+              { value: "rejected", label: "Rejected" },
+              { value: "expired", label: "Expired" },
+            ]}
             displayName="Status"
             reset={resetIndexes}
           />
         ),
-
-        size: 20,
+        cell: ({ row }) => {
+          const status = row.original.requestStatus
+          return <StatusBadge type={status} />
+        },
+        size: 40,
       },
     ],
     [data, filterState, rowSelection, sortState]
