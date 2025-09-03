@@ -42,6 +42,7 @@ import { Input } from "./ui/input"
 import { IUser } from "@/modules/user/interfaces"
 import { ObjectId } from "mongoose"
 import { toast } from "sonner"
+import ViewDialog from "@/app/(auth)/user/dialogs/view"
 
 function MyProfile({ user }: { user: IUser }) {
   return (
@@ -240,7 +241,7 @@ function ProfileMenu() {
         <DropdownMenuLabel className="font-bold">My Account</DropdownMenuLabel>
         <DropdownMenuSeparator />
         <DropdownMenuGroup>
-          <MyProfile user={user} />
+          <ViewDialog id={user?._id} label="My Profile" />
           <ChangePassword id={user?._id} />
         </DropdownMenuGroup>
         <DropdownMenuSeparator />

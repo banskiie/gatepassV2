@@ -23,11 +23,13 @@ export default function ViewDialog({
   open,
   setOpen,
   row,
+  label,
 }: {
   id?: string
   open?: boolean
   setOpen?: React.Dispatch<React.SetStateAction<boolean>>
   row?: boolean
+  label?: string
 }) {
   const { data, loading } = useFetchUser(id)
   const user = data?.fetchUser
@@ -37,13 +39,13 @@ export default function ViewDialog({
       {!row ? (
         <DialogTrigger asChild>
           <DropdownMenuItem onSelect={(e) => e.preventDefault()}>
-            View
+            {label || "View"}
           </DropdownMenuItem>
         </DialogTrigger>
       ) : null}
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>View User</DialogTitle>
+          <DialogTitle>{label || "View User"}</DialogTitle>
           <DialogDescription>Current User Information</DialogDescription>
         </DialogHeader>
         <div className="grid grid-cols-2 gap-2 max-h-96 overflow-y-auto">
