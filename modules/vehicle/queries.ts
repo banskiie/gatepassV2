@@ -29,8 +29,8 @@ export const FETCH_VEHICLE = gql`
 `
 
 export const FETCH_ALL_VEHICLES = gql`
-  query FetchAllVehicles($status: Boolean, $limit: Int) {
-    fetchVehicles(status: $status, limit: $limit) {
+  query FetchAllVehicles {
+    FetchAllVehicles {
       _id
       name
       plateNumber

@@ -54,10 +54,11 @@ export const FETCH_USER = gql`
 `
 
 export const FETCH_ALL_USERS = gql`
-  query FetchAllUsers($status: Boolean, $limit: Int) {
-    fetchUsers(status: $status, limit: $limit) {
+  query FetchAllUsers {
+    fetchUsers {
       _id
       firstName
+      lastName
     }
   }
 `

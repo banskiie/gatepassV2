@@ -5,7 +5,7 @@ import { model, models, Schema } from "mongoose"
 const Request = new Schema<IRequest>(
   {
     createdBy: { type: Schema.Types.ObjectId, ref: "User", required: true },
-    createdFor: { type: Schema.Types.ObjectId, ref: "User", required: true },
+    createdFor: { type: Schema.Types.ObjectId, ref: "User", required: false },
     isGuest: { type: Boolean, default: false },
     guestName: { type: String, required: false },
     gatepassType: [{ type: String, enum: Passes }],
@@ -15,7 +15,7 @@ const Request = new Schema<IRequest>(
       ref: "Branch",
       required: true,
     },
-    purpose: [
+    purposes: [
       {
         destination: { type: String, required: true },
         reason: { type: String, required: true },
@@ -31,7 +31,7 @@ const Request = new Schema<IRequest>(
     ],
     vehicle: { type: Schema.Types.ObjectId, ref: "Vehicle", required: false },
     expectedDeparture: { type: Date, required: true },
-    expectedReturn: { type: Date, required: true },
+    expectedReturn: { type: Date },
     actualDeparture: { type: Date },
     actualReturn: { type: Date },
     approvedBy: [

@@ -47,7 +47,7 @@ export interface IRequest extends Document {
   gatepassType: TPass[]
   isBusinessTrip: boolean
   startingBranch: IBranch
-  purpose: IPurpose[]
+  purposes: IPurpose[]
   items?: IItem[]
   vehicle?: IVehicle
   expectedDeparture: Date
@@ -68,11 +68,11 @@ export interface IRequestInput extends Request {
   gatepassType: TPass[]
   isBusinessTrip: boolean
   startingBranch: ObjectId
-  purpose: IPurposeInput[]
+  purposes: IPurposeInput[]
   items?: IItemInput[]
   vehicle?: ObjectId
   expectedDeparture: Date
-  expectedReturn: Date
+  expectedReturn?: Date
   actualDeparture: Date
   actualReturn: Date
   approvedBy: ICheckerInput[]

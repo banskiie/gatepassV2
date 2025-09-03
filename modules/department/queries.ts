@@ -13,8 +13,8 @@ export const FETCH_DEPARTMENT = gql`
 `
 
 export const FETCH_ALL_DEPARTMENTS = gql`
-  query FetchAllDepartments($status: Boolean, $limit: Int) {
-    fetchDepartments(status: $status, limit: $limit) {
+  query FetchAllDepartments {
+    fetchDepartments {
       _id
       name
       status

@@ -2,13 +2,13 @@ import { Passes, RequestStatuses } from "@/lib/enums"
 import { z } from "zod"
 
 export const RequestSchema = z.object({
-  createdFor: z.string().nonempty("Created for is required").trim(),
+  createdFor: z.string().trim().optional(),
   isGuest: z.boolean(),
   guestName: z.string().trim().optional(),
   gatepassType: z.array(z.enum(Passes)).min(1),
   isBusinessTrip: z.boolean(),
   startingBranch: z.string().nonempty("Starting branch is required").trim(),
-  purpose: z
+  purposes: z
     .array(
       z.object({
         destination: z.string().nonempty("Destination is required").trim(),

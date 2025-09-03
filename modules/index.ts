@@ -16,6 +16,7 @@ import userTypeDefs from "./user/typeDefs"
 import vehicleTypeDefs from "./vehicle/typeDefs"
 import vehicleResolvers from "./vehicle/resolvers"
 import requestTypeDefs from "./request/typeDefs"
+import requestResolvers from "./request/resolvers"
 
 export const typeDefs = mergeTypeDefs([
   authTypeDefs,
@@ -26,10 +27,12 @@ export const typeDefs = mergeTypeDefs([
   vehicleTypeDefs,
   requestTypeDefs,
 ])
+
 export const resolvers = mergeResolvers([
   authResolvers,
   userResolvers,
   branchResolvers,
   departmentResolvers,
   vehicleResolvers,
+  requestResolvers,
 ])

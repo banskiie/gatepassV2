@@ -21,17 +21,17 @@ const requestTypeDefs = gql`
   type Request {
     _id: ID!
     createdBy: User!
-    createdFor: User!
+    createdFor: User
     isGuest: Boolean!
     guestName: String
     gatepassType: [PassType]
     isBusinessTrip: Boolean!
-    startingBranch: Vehicle!
-    purpose: [Purpose]
+    startingBranch: Branch!
+    purposes: [Purpose]
     items: [Item]
     vehicle: Vehicle
     expectedDeparture: DateTime!
-    expectedReturn: DateTime!
+    expectedReturn: DateTime
     actualDeparture: DateTime
     actualReturn: DateTime
     approvedBy: [Checker]
@@ -76,7 +76,7 @@ const requestTypeDefs = gql`
     gatepassType: [PassType]
     isBusinessTrip: Boolean!
     startingBranch: ID!
-    purpose: [PurposeInput]
+    purposes: [PurposeInput]
     items: [ItemInput]
     vehicle: ID
     expectedDeparture: DateTime!
@@ -92,7 +92,7 @@ const requestTypeDefs = gql`
     gatepassType: [PassType]
     isBusinessTrip: Boolean!
     startingBranch: ID
-    purpose: [PurposeInput]
+    purposes: [PurposeInput]
     items: [ItemInput]
     vehicle: ID
     expectedDeparture: DateTime
