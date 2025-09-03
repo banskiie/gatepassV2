@@ -3,6 +3,16 @@ import gql from "graphql-tag"
 const sharedTypeDefs = gql`
   scalar DateTime
 
+  enum RequestStatus {
+    pending
+    endorsed
+    approved
+    departed
+    completed
+    rejected
+    expired
+  }
+
   enum Role {
     admin
     monitoring

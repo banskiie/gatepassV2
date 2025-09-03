@@ -40,7 +40,11 @@ const fetchVehicleTable = async ({
   const matchStage: Record<string, any> = {}
 
   // Handle Global Search
-  if (search) matchStage.$or = [{ name: { $regex: search, $options: "i" } }]
+  if (search)
+    matchStage.$or = [
+      { name: { $regex: search, $options: "i" } },
+      { plateNumber: { $regex: search, $options: "i" } },
+    ]
 
   // Handle column filtering
   if (filter && filter.length > 0)

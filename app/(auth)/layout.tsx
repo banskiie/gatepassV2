@@ -17,8 +17,6 @@ export default function AuthLayout({
   const { data: session, update, status }: any = useSession({ required: true })
   const { data: userData } = useFetchUser(session?.user?._id)
 
-  console.log(session)
-
   // Update session with fetched user data once, when available
   useEffect(() => {
     if (userData && !hasRefreshed) {

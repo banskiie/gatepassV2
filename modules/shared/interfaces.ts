@@ -4,6 +4,14 @@ export type TRole = "admin" | "monitoring" | "user" | "hr"
 export type TPass = "itinerary" | "vehicle" | "sick_leave" | "emergency"
 export type TFilterType = "TEXT" | "SELECT" | "DATE"
 export type TSortOrder = "ASC" | "DESC"
+export type TRequestStatus =
+  | "pending"
+  | "endorsed"
+  | "approved"
+  | "departed"
+  | "completed"
+  | "rejected"
+  | "expired"
 
 export interface IContext {
   req: Request

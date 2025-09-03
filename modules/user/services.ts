@@ -92,7 +92,23 @@ const fetchUserTable = async ({
   const matchStage: Record<string, any> = {}
 
   // Handle Global Search
-  if (search) matchStage.$or = [{ name: { $regex: search, $options: "i" } }]
+  if (search)
+    matchStage.$or = [
+      { firstName: { $regex: search, $options: "i" } },
+      { lastName: { $regex: search, $options: "i" } },
+      { username: { $regex: search, $options: "i" } },
+      { role: { $regex: search, $options: "i" } },
+      { approverType: { $elemMatch: { $regex: search, $options: "i" } } },
+      {
+        $expr: {
+          $regexMatch: {
+            input: { $concat: ["$firstName", " ", "$lastName"] },
+            regex: search,
+            options: "i",
+          },
+        },
+      },
+    ]
 
   // Handle column filtering
   if (filter && filter.length > 0)
