@@ -60,6 +60,17 @@ const userResolvers = {
         throw new Error("Failed to fetch endorser options")
       }
     },
+    fetchVehicleApproverOptions: async (_: any, __: any, ctx: IContext) => {
+      if (!ctx?.session) throw new Error("Unauthenticated")
+      try {
+        const options = await userService.fetchVehicleApproverOptions()
+        if (!options) throw new Error("No vehicle approver options found")
+        return options
+      } catch (error) {
+        console.error(error)
+        throw new Error("Failed to fetch vehicle approver options")
+      }
+    },
     fetchUserTable: async (
       _: any,
       params: {

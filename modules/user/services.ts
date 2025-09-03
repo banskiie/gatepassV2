@@ -3,6 +3,7 @@ import { ObjectId } from "mongoose"
 import { IUserInput } from "./interfaces"
 import bcrypt from "bcryptjs"
 import { endOfDay, parseISO, startOfDay } from "date-fns"
+import Vehicle from "@/models/Vehicle"
 
 // Fetch User By ID
 const fetchUserById = async (id: ObjectId) => {
@@ -13,7 +14,13 @@ const fetchUserById = async (id: ObjectId) => {
   const { password: removedPassword, ...authUser } = user.toObject()
   const approverSubordinates = await User.find({ approvers: user._id })
   const endorserSubordinates = await User.find({ endorsers: user._id })
-  return { ...authUser, approverSubordinates, endorserSubordinates }
+  const approverVehicles = await Vehicle.find({ approvers: user._id })
+  return {
+    ...authUser,
+    approverSubordinates,
+    endorserSubordinates,
+    approverVehicles,
+  }
 }
 
 // Fetch All Users
@@ -45,6 +52,18 @@ const fetchApproverOptions = async () => {
 const fetchEndorserOptions = async () => {
   const users = await User.find({
     endorserType: { $in: ["itinerary"] },
+    status: true,
+  })
+  return users.map((user) => ({
+    label: `${user.lastName}, ${user.firstName}`,
+    value: user._id,
+  }))
+}
+
+// Fetch Approver Options
+const fetchVehicleApproverOptions = async () => {
+  const users = await User.find({
+    approverType: { $in: ["vehicle"] },
     status: true,
   })
   return users.map((user) => ({
@@ -197,6 +216,7 @@ const userService = {
   fetchUserTable,
   fetchApproverOptions,
   fetchEndorserOptions,
+  fetchVehicleApproverOptions,
   createUser,
   updateUser,
   changeUserStatus,

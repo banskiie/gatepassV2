@@ -31,7 +31,7 @@ const Vehicle = new Schema<IVehicle>(
     ],
     isAvailable: {
       type: Boolean,
-      required: true,
+      default: true,
     },
     status: {
       type: Boolean,

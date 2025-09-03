@@ -73,20 +73,20 @@ const FormDialog = ({ id, refetch }: { id?: string; refetch?: () => void }) => {
   // Roles Options
   const roleOptions = Roles.map((r) => ({
     value: r,
-    label: r.charAt(0).toUpperCase() + r.slice(1),
+    label: r,
   }))
   const [openRoleOptions, setOpenRoleOptions] = useState<boolean>(false)
   // Approver Types
-  const approverTypeOptions = Passes.map((r) => ({
-    value: r,
-    label: r?.split("_").join(" "),
+  const approverTypeOptions = Passes.map((p) => ({
+    value: p,
+    label: p?.split("_").join(" "),
   }))
   const [openApproverTypeOptions, setOpenApproverTypeOptions] =
     useState<boolean>(false)
   // Endorser Types
-  const endorserTypeOptions = Passes.map((r) => ({
-    value: r,
-    label: r?.split("_").join(" "),
+  const endorserTypeOptions = Passes.map((p) => ({
+    value: p,
+    label: p?.split("_").join(" "),
   }))
   const [openEndorserTypeOptions, setOpenEndorserTypeOptions] =
     useState<boolean>(false)
@@ -127,10 +127,10 @@ const FormDialog = ({ id, refetch }: { id?: string; refetch?: () => void }) => {
       const user = data?.fetchUser
       form.reset({
         ...user,
-        branch: user.branch?._id,
-        department: user.department?._id,
-        approvers: user.approvers.map((a: any) => a._id),
-        endorsers: user.endorsers.map((a: any) => a._id),
+        branch: user?.branch?._id || "",
+        department: user?.department?._id || "",
+        approvers: user?.approvers.map((a: any) => a._id) || [],
+        endorsers: user?.endorsers.map((a: any) => a._id) || [],
       })
     }
   }, [data, form])
@@ -848,9 +848,7 @@ const FormDialog = ({ id, refetch }: { id?: string; refetch?: () => void }) => {
                                     ))}
                                   </CommandGroup>
                                 </CommandList>
-                                <CommandEmpty>
-                                  No approver type found.
-                                </CommandEmpty>
+                                <CommandEmpty>No approver found.</CommandEmpty>
                               </Command>
                             </PopoverContent>
                           </Popover>
@@ -860,8 +858,9 @@ const FormDialog = ({ id, refetch }: { id?: string; refetch?: () => void }) => {
                           {field.value.map((val: string, idx: number) => (
                             <Badge
                               onClick={() =>
-                                field.onChange((prev: string[]) =>
-                                  prev.filter((v) => v !== val)
+                                form.setValue(
+                                  "approvers",
+                                  field.value.filter((v) => v !== val)
                                 )
                               }
                               className="cursor-pointer hover:bg-primary/80"
@@ -980,9 +979,7 @@ const FormDialog = ({ id, refetch }: { id?: string; refetch?: () => void }) => {
                                     ))}
                                   </CommandGroup>
                                 </CommandList>
-                                <CommandEmpty>
-                                  No endorser type found.
-                                </CommandEmpty>
+                                <CommandEmpty>No endorser found.</CommandEmpty>
                               </Command>
                             </PopoverContent>
                           </Popover>
@@ -992,8 +989,9 @@ const FormDialog = ({ id, refetch }: { id?: string; refetch?: () => void }) => {
                           {field.value.map((val: string, idx: number) => (
                             <Badge
                               onClick={() =>
-                                field.onChange((prev: string[]) =>
-                                  prev.filter((v) => v !== val)
+                                form.setValue(
+                                  "endorsers",
+                                  field.value.filter((v) => v !== val)
                                 )
                               }
                               className="cursor-pointer hover:bg-primary/80"

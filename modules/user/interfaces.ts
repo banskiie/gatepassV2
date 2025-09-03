@@ -2,6 +2,7 @@ import { Document, ObjectId } from "mongoose"
 import { IPageInfo, TPass, TRole } from "../shared/interfaces"
 import { IBranch } from "../branch/interfaces"
 import { IDepartment } from "../department/interfaces"
+import { IVehicle } from "../vehicle/interfaces"
 
 export interface IUser extends Document {
   firstName: string
@@ -18,6 +19,7 @@ export interface IUser extends Document {
   endorserType: TPass[]
   approverSubordinates?: IUser[]
   endorserSubordinates?: IUser[]
+  approverVehicles?: IVehicle[]
   approvers: IUser[]
   endorsers: IUser[]
   status: boolean

@@ -24,6 +24,7 @@ const vehicleTypeDefs = gql`
     branch: Branch
     approvers: [User]
     isAvailable: Boolean!
+    status: Boolean!
   }
 
   type VehicleEdge {
@@ -47,6 +48,7 @@ const vehicleTypeDefs = gql`
   }
 
   input UpdateVehicleInput {
+    _id: ID!
     name: String!
     plateNumber: String
     description: String

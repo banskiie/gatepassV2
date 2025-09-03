@@ -39,6 +39,11 @@ export const FETCH_USER = gql`
         firstName
         lastName
       }
+      approverVehicles {
+        _id
+        name
+        plateNumber
+      }
       canCreateForGuest
       sendEmailNotifs
       status
@@ -78,6 +83,15 @@ export const FETCH_APPROVER_OPTIONS = gql`
 export const FETCH_ENDORSER_OPTIONS = gql`
   query FetchEndorserOptions {
     fetchEndorserOptions {
+      label
+      value
+    }
+  }
+`
+
+export const FETCH_VEHICLE_APPROVER_OPTIONS = gql`
+  query FetchVehicleApproverOptions {
+    fetchVehicleApproverOptions {
       label
       value
     }

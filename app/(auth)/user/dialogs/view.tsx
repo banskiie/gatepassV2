@@ -16,6 +16,7 @@ import { formatDate } from "date-fns"
 import { Skeleton } from "@/components/ui/skeleton"
 import TypeBadge from "@/components/type-badge"
 import { IUser } from "@/modules/user/interfaces"
+import { IVehicle } from "@/modules/vehicle/interfaces"
 
 export default function ViewDialog({
   id,
@@ -120,11 +121,16 @@ export default function ViewDialog({
               {loading ? (
                 <Skeleton className="h-5 w-full" />
               ) : (
-                <span className="block text-muted-foreground text-sm">
-                  {user?.approvers
-                    ?.map((a: IUser) => a.firstName + " " + a.lastName)
-                    .join(", ")}
-                </span>
+                <div>
+                  {user?.approvers?.map((a: IUser, idx: number) => (
+                    <span
+                      className="block text-muted-foreground text-sm"
+                      key={idx}
+                    >
+                      {a.firstName + " " + a.lastName}
+                    </span>
+                  ))}
+                </div>
               )}
             </div>
           ) : null}
@@ -134,11 +140,16 @@ export default function ViewDialog({
               {loading ? (
                 <Skeleton className="h-5 w-full" />
               ) : (
-                <span className="block text-muted-foreground text-sm">
-                  {user?.endorsers
-                    ?.map((a: IUser) => a.firstName + " " + a.lastName)
-                    .join(", ")}
-                </span>
+                <div>
+                  {user?.endorsers?.map((e: IUser, idx: number) => (
+                    <span
+                      className="block text-muted-foreground text-sm"
+                      key={idx}
+                    >
+                      {e.firstName + " " + e.lastName}
+                    </span>
+                  ))}
+                </div>
               )}
             </div>
           ) : null}
@@ -148,11 +159,54 @@ export default function ViewDialog({
               {loading ? (
                 <Skeleton className="h-5 w-full" />
               ) : (
-                <span className="block text-muted-foreground text-sm">
-                  {user?.approverSubordinates
-                    ?.map((a: IUser) => a.firstName + " " + a.lastName)
-                    .join(", ")}
-                </span>
+                <div>
+                  {user?.approverSubordinates?.map((s: IUser, idx: number) => (
+                    <span
+                      className="block text-muted-foreground text-sm"
+                      key={idx}
+                    >
+                      {s.firstName + " " + s.lastName}
+                    </span>
+                  ))}
+                </div>
+              )}
+            </div>
+          ) : null}
+          {user?.endorserSubordinates.length ? (
+            <div className="flex flex-col gap-0.5 col-span-2">
+              <Label>Endorser Subordinates</Label>
+              {loading ? (
+                <Skeleton className="h-5 w-full" />
+              ) : (
+                <div>
+                  {user?.endorserSubordinates?.map((s: IUser, idx: number) => (
+                    <span
+                      className="block text-muted-foreground text-sm"
+                      key={idx}
+                    >
+                      {s.firstName + " " + s.lastName}
+                    </span>
+                  ))}
+                </div>
+              )}
+            </div>
+          ) : null}
+          {user?.approverVehicles.length ? (
+            <div className="flex flex-col gap-0.5 col-span-2">
+              <Label>Approver Vehicles</Label>
+              {loading ? (
+                <Skeleton className="h-5 w-full" />
+              ) : (
+                <div>
+                  {user?.approverVehicles?.map((v: IVehicle, idx: number) => (
+                    <span
+                      className="block text-muted-foreground text-sm"
+                      key={idx}
+                    >
+                      {`(${v.plateNumber}) ${v.name}`}
+                    </span>
+                  ))}
+                </div>
               )}
             </div>
           ) : null}

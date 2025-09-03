@@ -17,6 +17,7 @@ const userTypeDefs = gql`
     endorserType: [PassType]
     approvers: [User]
     endorsers: [User]
+    approverVehicles: [Vehicle]
     approverSubordinates: [User]
     endorserSubordinates: [User]
     status: Boolean
@@ -84,6 +85,7 @@ const userTypeDefs = gql`
     fetchUserOptions: [Option]
     fetchApproverOptions: [Option]
     fetchEndorserOptions: [Option]
+    fetchVehicleApproverOptions: [Option]
     fetchUserTable(
       first: Int = 10
       after: ID

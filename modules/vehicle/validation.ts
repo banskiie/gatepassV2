@@ -14,5 +14,4 @@ export const VehicleSchema = z.object({
   branch: z.string().nonempty({ message: "Branch is required." }).trim(),
   approvers: z.array(z.string()),
   isAvailable: z.boolean(),
-  status: z.boolean(),
 })

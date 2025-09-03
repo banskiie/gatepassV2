@@ -44,6 +44,11 @@ export const LOGIN = gql`
           firstName
           lastName
         }
+        approverVehicles {
+          _id
+          name
+          plateNumber
+        }
         status
       }
     }

@@ -5,6 +5,7 @@ import {
   FETCH_USER_TABLE,
   FETCH_APPROVER_OPTIONS,
   FETCH_ENDORSER_OPTIONS,
+  FETCH_VEHICLE_APPROVER_OPTIONS,
 } from "./queries"
 import { CHANGE_USER_STATUS, CREATE_USER, UPDATE_USER } from "./mutations"
 import { useQuery, useMutation } from "@apollo/client/react"
@@ -29,6 +30,10 @@ export const useFetchApproverOptions = () =>
   })
 export const useFetchEndorserOptions = () =>
   useQuery<any>(FETCH_ENDORSER_OPTIONS, {
+    fetchPolicy: "network-only",
+  })
+export const useFetchVehicleApproverOptions = () =>
+  useQuery<any>(FETCH_VEHICLE_APPROVER_OPTIONS, {
     fetchPolicy: "network-only",
   })
 
