@@ -18,6 +18,13 @@ const requestTypeDefs = gql`
     pass: String
   }
 
+  type PendingApprovers {
+    itinerary: [User]
+    vehicle: [User]
+    sick_leave: [User]
+    emergency: [User]
+  }
+
   type Request {
     _id: ID!
     createdBy: User!
@@ -37,6 +44,7 @@ const requestTypeDefs = gql`
     approvedBy: [Checker]
     endorsedBy: [Checker]
     rejectedBy: User
+    pendingApprovers: PendingApprovers
     requestStatus: RequestStatus!
     createdAt: DateTime
     updatedAt: DateTime

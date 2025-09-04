@@ -45,7 +45,6 @@ const Page = () => {
     sort: sortState,
   })
 
-  console.log(queryData)
 
   // Fetch Data
   const { data, pageInfo } = useMemo(() => {
@@ -157,6 +156,23 @@ const Page = () => {
         cell: ({ row }) => {
           const createdBy = row.original.createdBy
           const createdFor = row.original.createdFor
+          const isGuest = row.original.isGuest
+          const guestName = row.original.guestName
+          if (isGuest && guestName)
+            return (
+              <div>
+                <span className="block font-medium text-amber-600">
+                  {guestName}
+                </span>
+                <span className="block text-[0.65rem] text-muted-foreground">
+                  (
+                  {createdBy
+                    ? `${createdBy.firstName} ${createdBy.lastName}`
+                    : "N/A"}
+                  )
+                </span>
+              </div>
+            )
           if (createdBy._id === createdFor?._id || !createdFor)
             return (
               <span className="block font-medium">

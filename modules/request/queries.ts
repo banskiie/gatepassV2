@@ -65,6 +65,28 @@ export const FETCH_REQUEST = gql`
         firstName
         lastName
       }
+      pendingApprovers {
+        itinerary {
+          _id
+          firstName
+          lastName
+        }
+        vehicle {
+          _id
+          firstName
+          lastName
+        }
+        sick_leave {
+          _id
+          firstName
+          lastName
+        }
+        emergency {
+          _id
+          firstName
+          lastName
+        }
+      }
     }
   }
 `

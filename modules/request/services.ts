@@ -2,13 +2,70 @@ import Request from "@/models/Request"
 import { ObjectId } from "mongoose"
 import { IRequestInput } from "./interfaces"
 import { endOfDay, parseISO, startOfDay } from "date-fns"
-import { start } from "repl"
+import User from "@/models/User"
+import { IUser } from "../user/interfaces"
+import { TPass } from "../shared/interfaces"
 
 // Fetch Request By ID
-const fetchRequestById = async (id: ObjectId) =>
-  Request.findById(id).populate(
+const fetchRequestById = async (id: ObjectId) => {
+  const request = await Request.findById(id).populate(
     "createdBy createdFor vehicle startingBranch approvedBy.user endorsedBy.user rejectedBy"
   )
+  const pendingPassTypes = request?.gatepassType.filter((t: TPass) =>
+    request?.approvedBy.every((a: { user: IUser; pass: TPass }) => a.pass !== t)
+  )
+  const pendingApprovers: {
+    [key: string]: {
+      _id: ObjectId
+      firstName: string
+      lastName: string
+    }[]
+  } = {}
+
+  if (pendingPassTypes.includes("itinerary")) {
+    const itineraryApprovers = await User.find(
+      {
+        _id: {
+          $in: [
+            ...request?.createdBy?.approvers,
+            ...(request?.createdFor ? request?.createdFor?.approvers : []),
+          ],
+        },
+        status: true,
+      },
+      { _id: 1, firstName: 1, lastName: 1 }
+    )
+    pendingApprovers.itinerary = itineraryApprovers
+  }
+  if (pendingPassTypes.includes("vehicle") && request.vehicle) {
+    const vehicleApprovers = await User.find(
+      {
+        _id: {
+          $in: request?.vehicle?.approvers,
+        },
+        status: true,
+      },
+      { _id: 1, firstName: 1, lastName: 1 }
+    )
+    pendingApprovers.vehicle = vehicleApprovers
+  }
+  if (pendingPassTypes.includes("sick_leave")) {
+    const sickLeaveApprovers = await User.find(
+      { approverType: "sick_leave", status: true },
+      { _id: 1, firstName: 1, lastName: 1 }
+    )
+    pendingApprovers.sick_leave = sickLeaveApprovers
+  }
+  if (pendingPassTypes.includes("emergency")) {
+    const emergencyApprovers = await User.find(
+      { approverType: "emergency", status: true },
+      { _id: 1, firstName: 1, lastName: 1 }
+    )
+    pendingApprovers.emergency = emergencyApprovers
+  }
+
+  return { ...request?.toObject(), pendingApprovers }
+}
 
 // Fetch All Requests
 const fetchAllRequests = async () =>
@@ -46,6 +103,7 @@ const fetchRequestTable = async ({
           if (key === "requestedBy") {
             return {
               $or: [
+                { guestName: { $regex: term, $options: "i" } },
                 { "createdFor.firstName": { $regex: term, $options: "i" } },
                 { "createdFor.lastName": { $regex: term, $options: "i" } },
                 {
