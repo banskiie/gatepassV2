@@ -13,8 +13,6 @@ import { useFetchRequestTable } from "@/modules/request/hooks"
 import { IRequest } from "@/modules/request/interfaces"
 import ViewDialog from "./dialogs/view"
 import { useSSE } from "@/components/layouts/sse"
-import StatusDialog from "./dialogs/status"
-import { cn } from "@/lib/utils"
 import { format } from "date-fns"
 import TypeBadge from "@/components/type-badge"
 import { Badge } from "@/components/ui/badge"
@@ -27,7 +25,7 @@ import {
   DropdownMenuGroup,
   DropdownMenuSeparator,
 } from "@/components/ui/dropdown-menu"
-import { SettingsIcon } from "lucide-react"
+import { SettingsIcon, ThumbsDown, ThumbsUp } from "lucide-react"
 import { Button } from "@/components/ui/button"
 
 const ActionsColumn = ({
@@ -40,25 +38,29 @@ const ActionsColumn = ({
   if (!_id) return
 
   return (
-    <DropdownMenu modal>
-      <DropdownMenuTrigger asChild>
-        <Button variant="ghost" size="icon">
-          <SettingsIcon />
-        </Button>
-      </DropdownMenuTrigger>
-      <DropdownMenuContent className="max-w-40" side="left" align="start">
-        <DropdownMenuLabel>Actions</DropdownMenuLabel>
-        <DropdownMenuSeparator />
-        <DropdownMenuGroup>
-          <ViewDialog id={_id} />
-          <DialogForm id={_id} refetch={refreshTable} />
-        </DropdownMenuGroup>
-        <DropdownMenuSeparator />
-        <DropdownMenuGroup>
-          <StatusDialog id={_id} refetch={refreshTable} />
-        </DropdownMenuGroup>
-      </DropdownMenuContent>
-    </DropdownMenu>
+    <div className="flex items-center gap-1">
+      <Button size="icon" variant="ghost">
+        <ThumbsUp />
+      </Button>
+      <Button size="icon" variant="ghost">
+        <ThumbsDown />
+      </Button>
+      <DropdownMenu modal>
+        <DropdownMenuTrigger asChild>
+          <Button variant="ghost" size="icon">
+            <SettingsIcon />
+          </Button>
+        </DropdownMenuTrigger>
+        <DropdownMenuContent className="max-w-40" side="left" align="start">
+          <DropdownMenuLabel>Actions</DropdownMenuLabel>
+          <DropdownMenuSeparator />
+          <DropdownMenuGroup>
+            <ViewDialog id={_id} />
+            <DialogForm id={_id} refetch={refreshTable} />
+          </DropdownMenuGroup>
+        </DropdownMenuContent>
+      </DropdownMenu>
+    </div>
   )
 }
 

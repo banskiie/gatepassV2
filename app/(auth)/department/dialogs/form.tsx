@@ -101,7 +101,7 @@ const FormDialog = ({ id, refetch }: { id?: string; refetch?: () => void }) => {
         </DialogHeader>
         <Form {...form}>
           <form onSubmit={form.handleSubmit(onSubmit)}>
-            <div className="flex flex-col gap-3 mb-5">
+            <div className="flex flex-col gap-3 mt-2 mb-4">
               <FormField
                 control={form.control}
                 name="name"

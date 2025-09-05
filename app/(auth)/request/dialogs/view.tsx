@@ -20,8 +20,6 @@ import { Separator } from "@/components/ui/separator"
 import { TPass } from "@/modules/shared/interfaces"
 import { IUser } from "@/modules/user/interfaces"
 import { cn } from "@/lib/utils"
-import { Loader2 } from "lucide-react"
-import { DialogOverlay } from "@/components/ui/dialog"
 
 export default function ViewDialog({
   id,
@@ -61,7 +59,7 @@ export default function ViewDialog({
           <DialogTitle>View Request</DialogTitle>
           <DialogDescription>Current Request Information</DialogDescription>
         </DialogHeader>
-        <div className="grid grid-cols-2 gap-2 max-h-[60vh] overflow-y-auto">
+        <div className="grid grid-cols-2 gap-2 max-h-[60vh] overflow-y-auto mt-2 mb-3">
           <div className="flex flex-col gap-0.5 col-span-2">
             <Label>Created By → Created For</Label>
             {loading ? (

@@ -5,6 +5,7 @@ import { IDepartment } from "../department/interfaces"
 import { IVehicle } from "../vehicle/interfaces"
 
 export interface IUser extends Document {
+  _id: ObjectId
   firstName: string
   lastName: string
   username: string

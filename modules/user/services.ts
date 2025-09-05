@@ -29,7 +29,7 @@ const fetchAllUsers = async () =>
 
 // Fetch User Options
 const fetchUserOptions = async () => {
-  const users = await fetchAllUsers()
+  const users = await User.find({ status: true })
   return users.map((user) => ({
     label: `${user.lastName}, ${user.firstName}`,
     value: user._id,

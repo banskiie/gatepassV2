@@ -28,7 +28,7 @@ export const RequestSchema = z.object({
     .optional(),
   vehicle: z.string().optional(),
   expectedDeparture: z.date(),
-  expectedReturn: z.date(),
+  expectedReturn: z.date().optional(),
   actualDeparture: z.date().optional(),
   actualReturn: z.date().optional(),
   approvedBy: z
