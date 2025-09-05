@@ -14,6 +14,7 @@ function Dialog({
   loading?: boolean
   children?: React.ReactNode
 }) {
+  console.log(children)
   return (
     <DialogPrimitive.Root data-slot="dialog" {...props}>
       {props.open && <DialogOverlay />}
@@ -22,6 +23,7 @@ function Dialog({
           <DialogTitle hidden className="sr-only">
             Loading
           </DialogTitle>
+          {React.Children.toArray(children)[0]}
           <DialogContent
             className="bg-transparent shadow-none border-none"
             showCloseButton={false}
