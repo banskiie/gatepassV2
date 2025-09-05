@@ -31,16 +31,11 @@ export default function ViewDialog({
   row?: boolean
   label?: string
 }) {
-  const [internalOpen, setInternalOpen] = React.useState<boolean>(false)
-  if (open === undefined && setOpen === undefined) {
-    open = internalOpen
-    setOpen = setInternalOpen
-  }
   const { data, loading } = useFetchUser(id)
   const user = data?.fetchUser
 
   return (
-    <Dialog modal open={open} onOpenChange={setOpen} loading={loading}>
+    <Dialog modal open={open} onOpenChange={setOpen}>
       {!row ? (
         <DialogTrigger asChild>
           <DropdownMenuItem onSelect={(e) => e.preventDefault()}>
@@ -52,6 +47,7 @@ export default function ViewDialog({
         onOpenAutoFocus={(e) => e.preventDefault()}
         onInteractOutside={(e) => e.preventDefault()}
         showCloseButton={false}
+        loading={loading}
       >
         <DialogHeader>
           <DialogTitle>{label || "View User"}</DialogTitle>

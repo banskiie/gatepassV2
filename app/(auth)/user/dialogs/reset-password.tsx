@@ -45,7 +45,7 @@ const ResetPasswordDialog = ({
     })
 
   return (
-    <Dialog modal open={open} onOpenChange={setOpen} loading={loading}>
+    <Dialog modal open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>
         <DropdownMenuItem onSelect={(e) => e.preventDefault()}>
           Reset Password
@@ -55,6 +55,7 @@ const ResetPasswordDialog = ({
         onOpenAutoFocus={(e) => e.preventDefault()}
         onInteractOutside={(e) => e.preventDefault()}
         showCloseButton={false}
+        loading={loading}
       >
         <DialogHeader>
           <DialogTitle>

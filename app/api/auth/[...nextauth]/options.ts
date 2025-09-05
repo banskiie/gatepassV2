@@ -28,7 +28,6 @@ export const options: NextAuthOptions = {
           const { username, password } = JSON.parse(
             bytes.toString(CryptoJS.enc.Utf8)
           )
-          console.log(username, password)
           const { data }: any = await client.mutate({
             mutation: LOGIN,
             variables: {

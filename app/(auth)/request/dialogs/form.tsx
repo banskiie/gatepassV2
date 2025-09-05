@@ -72,7 +72,7 @@ const FormDialog = ({ id, refetch }: { id?: string; refetch?: () => void }) => {
   }
 
   return (
-    <Dialog modal open={open} onOpenChange={setOpen} loading={loading}>
+    <Dialog modal open={open} onOpenChange={setOpen}>
       {id ? (
         <DialogTrigger asChild>
           <DropdownMenuItem onSelect={(e) => e.preventDefault()}>
@@ -91,6 +91,7 @@ const FormDialog = ({ id, refetch }: { id?: string; refetch?: () => void }) => {
         onOpenAutoFocus={(e) => e.preventDefault()}
         onInteractOutside={(e) => e.preventDefault()}
         showCloseButton={false}
+        loading={loading}
       >
         <DialogHeader>
           <DialogTitle>Department Form</DialogTitle>

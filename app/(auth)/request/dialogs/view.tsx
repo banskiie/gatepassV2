@@ -43,7 +43,7 @@ export default function ViewDialog({
     )
 
   return (
-    <Dialog modal open={open} onOpenChange={setOpen} loading={loading}>
+    <Dialog modal open={open} onOpenChange={setOpen}>
       {!row ? (
         <DialogTrigger asChild>
           <DropdownMenuItem onSelect={(e) => e.preventDefault()}>
@@ -55,6 +55,7 @@ export default function ViewDialog({
         onOpenAutoFocus={(e) => e.preventDefault()}
         onInteractOutside={(e) => e.preventDefault()}
         showCloseButton={false}
+        loading={loading}
       >
         <DialogHeader>
           <DialogTitle>View Request</DialogTitle>

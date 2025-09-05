@@ -7,39 +7,9 @@ import { Loader2, XIcon } from "lucide-react"
 import { cn } from "@/lib/utils"
 
 function Dialog({
-  loading = false,
-  children,
   ...props
-}: React.ComponentProps<typeof DialogPrimitive.Root> & {
-  loading?: boolean
-  children?: React.ReactNode
-}) {
-  console.log(children)
-  return (
-    <DialogPrimitive.Root data-slot="dialog" {...props}>
-      {props.open && <DialogOverlay />}
-      {loading ? (
-        <>
-          <DialogTitle hidden className="sr-only">
-            Loading
-          </DialogTitle>
-          {React.Children.toArray(children)[0]}
-          <DialogContent
-            className="bg-transparent shadow-none border-none"
-            showCloseButton={false}
-            onOpenAutoFocus={(e) => e.preventDefault()}
-            onInteractOutside={(e) => e.preventDefault()}
-          >
-            <div className="flex flex-col items-center justify-center min-h-[200px]">
-              <Loader2 className="mx-auto animate-spin text-white size-50" />
-            </div>
-          </DialogContent>
-        </>
-      ) : (
-        children
-      )}
-    </DialogPrimitive.Root>
-  )
+}: React.ComponentProps<typeof DialogPrimitive.Root> & { loading?: boolean }) {
+  return <DialogPrimitive.Root data-slot="dialog" {...props} />
 }
 
 function DialogTrigger({
@@ -80,9 +50,11 @@ function DialogContent({
   className,
   children,
   showCloseButton = true,
+  loading = false,
   ...props
 }: React.ComponentProps<typeof DialogPrimitive.Content> & {
   showCloseButton?: boolean
+  loading?: boolean
 }) {
   return (
     <DialogPortal data-slot="dialog-portal">
@@ -91,11 +63,17 @@ function DialogContent({
         data-slot="dialog-content"
         className={cn(
           "bg-background data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95 fixed top-[50%] left-[50%] z-50 grid w-full max-w-[calc(100%-2rem)] translate-x-[-50%] translate-y-[-50%] gap-4 rounded-lg border p-6 shadow-lg duration-200 sm:max-w-lg",
+          loading ? "bg-transparent border-none shadow-none" : "",
           className
         )}
         {...props}
       >
-        {children}
+        {loading && (
+          <div className="absolute inset-0 flex items-center justify-center">
+            <Loader2 className="size-32 animate-spin text-white" />
+          </div>
+        )}
+        <div hidden={loading}>{children}</div>
         {showCloseButton && (
           <DialogPrimitive.Close
             data-slot="dialog-close"
