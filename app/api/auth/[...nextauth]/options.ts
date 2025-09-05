@@ -2,6 +2,7 @@ import NextAuth, { NextAuthOptions } from "next-auth"
 import CredentialsProvider from "next-auth/providers/credentials"
 import { ApolloClient, HttpLink, InMemoryCache } from "@apollo/client"
 import { LOGIN } from "@/modules/auth/mutations"
+import CryptoJS from "crypto-js"
 
 const client = new ApolloClient({
   link: new HttpLink({ uri: process.env.NEXT_PUBLIC_GRAPHQL_ADDRESS }),
@@ -13,15 +14,21 @@ export const options: NextAuthOptions = {
     CredentialsProvider({
       name: "Credentials",
       credentials: {
-        username: { label: "username", type: "text" },
-        password: { label: "password", type: "password" },
+        enc: { label: "Encrypted Data", type: "text" },
       },
-      authorize: async (credentials): Promise<any> => {
+      authorize: async (credentials: any): Promise<any> => {
         try {
-          const { username, password } = credentials as {
-            username: string
-            password: string
+          if (!process.env.NEXT_PUBLIC_NEXTAUTH_SECRET) {
+            throw new Error("Network error. Please try again later.")
           }
+          const bytes = CryptoJS.AES.decrypt(
+            credentials.enc,
+            process.env.NEXT_PUBLIC_NEXTAUTH_SECRET
+          )
+          const { username, password } = JSON.parse(
+            bytes.toString(CryptoJS.enc.Utf8)
+          )
+          console.log(username, password)
           const { data }: any = await client.mutate({
             mutation: LOGIN,
             variables: {

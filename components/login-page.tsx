@@ -29,6 +29,7 @@ import {
   AlertDialogDescription,
   AlertDialogCancel,
 } from "@/components/ui/alert-dialog"
+import CryptoJS from "crypto-js"
 
 function ForgotPasswordDialog() {
   return (
@@ -63,11 +64,16 @@ export default function Login() {
   })
   const router = useRouter()
 
+
+
   const onSubmit = (payload: z.infer<typeof LoginSchema>) =>
     startTransition(async () => {
       try {
+        if (!process.env.NEXT_PUBLIC_NEXTAUTH_SECRET)
+          throw new Error("Network error. Please try again later.")
+        const enc = CryptoJS.AES.encrypt(JSON.stringify(payload), process.env.NEXT_PUBLIC_NEXTAUTH_SECRET).toString()
         const res = await signIn("credentials", {
-          ...payload,
+          enc,
           redirect: false,
         })
         if (res?.error) throw new Error(res.error)
