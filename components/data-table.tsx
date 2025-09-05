@@ -33,17 +33,10 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select"
-import React, { Fragment, useEffect, useState } from "react"
+import React, { useEffect, useState } from "react"
 import { DocumentNode } from "@apollo/client"
 import { Skeleton } from "@/components/ui/skeleton"
 import { IFilterState, ISortState } from "@/modules/shared/interfaces"
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuLabel,
-  DropdownMenuSeparator,
-  DropdownMenuTrigger,
-} from "./ui/dropdown-menu"
 
 interface DataTableProps<TData, TValue> {
   columns: ColumnDef<TData, TValue>[]
@@ -72,10 +65,7 @@ interface DataTableProps<TData, TValue> {
   actionButtons?: React.ReactNode
   batchMenu?: React.ReactNode
   rowViewDialog?: React.ReactNode
-  actionsMenu: {
-    title: string
-    items: React.ReactNode[]
-  }[]
+  actions?: React.ReactNode
 }
 
 export const DataTable = <TData, TValue>({
@@ -100,7 +90,7 @@ export const DataTable = <TData, TValue>({
   actionButtons: addButton,
   batchMenu,
   rowViewDialog,
-  actionsMenu = [],
+  actions
 }: DataTableProps<TData, TValue>) => {
   const [dataStore, setDataStore] = useState<TData[]>([])
   const [pagination, setPagination] = useState({
@@ -179,11 +169,10 @@ export const DataTable = <TData, TValue>({
       <div className="w-full flex justify-between">
         <div className="flex">
           <Input
-            className={`bg-white ${
-              searchTerm
-                ? "w-[12.75rem] rounded-tr-none rounded-br-none"
-                : "w-60"
-            }`}
+            className={`bg-white ${searchTerm
+              ? "w-[12.75rem] rounded-tr-none rounded-br-none"
+              : "w-60"
+              }`}
             placeholder="Search (Press Enter)"
             value={searchTerm}
             onChange={(e) => {
@@ -277,8 +266,6 @@ export const DataTable = <TData, TValue>({
                       <SelectItem value="25">25</SelectItem>
                       <SelectItem value="100">100</SelectItem>
                       <SelectItem value="250">250</SelectItem>
-                      <SelectItem value="500">500</SelectItem>
-                      <SelectItem value="1000">1000</SelectItem>
                     </SelectGroup>
                   </SelectContent>
                 </Select>
@@ -330,9 +317,9 @@ export const DataTable = <TData, TValue>({
                       {header.isPlaceholder
                         ? null
                         : flexRender(
-                            header.column.columnDef.header,
-                            header.getContext()
-                          )}
+                          header.column.columnDef.header,
+                          header.getContext()
+                        )}
                     </TableHead>
                   )
                 })}
@@ -351,9 +338,9 @@ export const DataTable = <TData, TValue>({
                       {footer.isPlaceholder
                         ? null
                         : flexRender(
-                            footer.column.columnDef.footer,
-                            footer.getContext()
-                          )}
+                          footer.column.columnDef.footer,
+                          footer.getContext()
+                        )}
                     </TableHead>
                   )
                 })}
@@ -400,87 +387,14 @@ export const DataTable = <TData, TValue>({
                         )}
                       </TableCell>
                     ))}
-                    {actionsMenu?.length ? (
-                      <TableCell className="w-2">
-                        <DropdownMenu modal>
-                          <DropdownMenuTrigger asChild>
-                            <Button variant="ghost" size="icon">
-                              <SettingsIcon />
-                            </Button>
-                          </DropdownMenuTrigger>
-                          <DropdownMenuContent
-                            className="max-w-40"
-                            side="left"
-                            align="start"
-                          >
-                            {actionsMenu.map((menu, index) => {
-                              return (
-                                <Fragment key={index}>
-                                  {index > 0 && <DropdownMenuSeparator />}
-                                  {menu.title != "" && (
-                                    <>
-                                      <DropdownMenuLabel>
-                                        {menu.title}
-                                      </DropdownMenuLabel>
-                                      <DropdownMenuSeparator />
-                                    </>
-                                  )}
-                                  {menu.items.map((a) =>
-                                    React.cloneElement(
-                                      a as React.ReactElement<any>,
-                                      {
-                                        id: row.original._id,
-                                      }
-                                    )
-                                  )}
-                                </Fragment>
-                              )
-                            })}
-                            {/* <DropdownMenuLabel>Settings</DropdownMenuLabel>
-                            <DropdownMenuSeparator />
-                            <DropdownMenuGroup>
-                              {actionsMenu.map((a) =>
-                                React.cloneElement(
-                                  a as React.ReactElement<any>,
-                                  {
-                                    id: row.original._id,
-                                  }
-                                )
-                              )}
-                            </DropdownMenuGroup> */}
-                          </DropdownMenuContent>
-                        </DropdownMenu>
-                      </TableCell>
-                    ) : undefined}
-                    {/* {actionsMenu?.length > 0 ? (
-                      <TableCell className="w-2">
-                        <DropdownMenu modal>
-                          <DropdownMenuTrigger asChild>
-                            <Button variant="ghost" size="icon">
-                              <SettingsIcon />
-                            </Button>
-                          </DropdownMenuTrigger>
-                          <DropdownMenuContent
-                            className="max-w-40"
-                            side="left"
-                            align="start"
-                          >
-                            <DropdownMenuLabel>Settings</DropdownMenuLabel>
-                            <DropdownMenuSeparator />
-                            <DropdownMenuGroup>
-                              {actionsMenu.map((a) =>
-                                React.cloneElement(
-                                  a as React.ReactElement<any>,
-                                  {
-                                    id: row.original._id,
-                                  }
-                                )
-                              )}
-                            </DropdownMenuGroup>
-                          </DropdownMenuContent>
-                        </DropdownMenu>
-                      </TableCell>
-                    ) : undefined} */}
+                    {actions ? <TableCell className="w-2">
+                      {React.cloneElement(
+                        actions as React.ReactElement<any>,
+                        {
+                          _id: row.original._id,
+                        }
+                      )}
+                    </TableCell> : undefined}
                   </TableRow>
                 ))
               if (data.length === 0)

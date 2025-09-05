@@ -14,6 +14,48 @@ import ViewDialog from "./dialogs/view"
 import { useSSE } from "@/components/layouts/sse"
 import StatusDialog from "./dialogs/status"
 import { cn } from "@/lib/utils"
+import {
+  DropdownMenu,
+  DropdownMenuTrigger,
+  DropdownMenuContent,
+  DropdownMenuLabel,
+  DropdownMenuGroup,
+  DropdownMenuSeparator,
+} from "@/components/ui/dropdown-menu"
+import { SettingsIcon } from "lucide-react"
+import { Button } from "@/components/ui/button"
+
+const ActionsColumn = ({
+  _id,
+  refreshTable,
+}: {
+  _id?: string
+  refreshTable: () => void
+}) => {
+  if (!_id) return
+
+  return (
+    <DropdownMenu modal>
+      <DropdownMenuTrigger asChild>
+        <Button variant="ghost" size="icon">
+          <SettingsIcon />
+        </Button>
+      </DropdownMenuTrigger>
+      <DropdownMenuContent className="max-w-40" side="left" align="start">
+        <DropdownMenuLabel>Actions</DropdownMenuLabel>
+        <DropdownMenuSeparator />
+        <DropdownMenuGroup>
+          <ViewDialog id={_id} />
+          <DialogForm id={_id} refetch={refreshTable} />
+        </DropdownMenuGroup>
+        <DropdownMenuSeparator />
+        <DropdownMenuGroup>
+          <StatusDialog id={_id} refetch={refreshTable} />
+        </DropdownMenuGroup>
+      </DropdownMenuContent>
+    </DropdownMenu>
+  )
+}
 
 const Page = () => {
   // Page States
@@ -253,19 +295,7 @@ const Page = () => {
         rowSelection={rowSelection}
         actionButtons={<DialogForm refetch={refreshTable} />}
         rowViewDialog={<ViewDialog row={true} />}
-        actionsMenu={[
-          {
-            title: "Settings",
-            items: [
-              <ViewDialog key="view" />,
-              <DialogForm key="edit" refetch={refreshTable} />,
-            ],
-          },
-          {
-            title: "",
-            items: [<StatusDialog key="status" />],
-          },
-        ]}
+        actions={<ActionsColumn refreshTable={refreshTable} />}
       />
     </div>
   )

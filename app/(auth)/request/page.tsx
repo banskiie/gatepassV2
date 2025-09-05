@@ -19,6 +19,48 @@ import { format } from "date-fns"
 import TypeBadge from "@/components/type-badge"
 import { Badge } from "@/components/ui/badge"
 import StatusBadge from "@/components/status-badge"
+import {
+  DropdownMenu,
+  DropdownMenuTrigger,
+  DropdownMenuContent,
+  DropdownMenuLabel,
+  DropdownMenuGroup,
+  DropdownMenuSeparator,
+} from "@/components/ui/dropdown-menu"
+import { SettingsIcon } from "lucide-react"
+import { Button } from "@/components/ui/button"
+
+const ActionsColumn = ({
+  _id,
+  refreshTable,
+}: {
+  _id?: string
+  refreshTable: () => void
+}) => {
+  if (!_id) return
+
+  return (
+    <DropdownMenu modal>
+      <DropdownMenuTrigger asChild>
+        <Button variant="ghost" size="icon">
+          <SettingsIcon />
+        </Button>
+      </DropdownMenuTrigger>
+      <DropdownMenuContent className="max-w-40" side="left" align="start">
+        <DropdownMenuLabel>Actions</DropdownMenuLabel>
+        <DropdownMenuSeparator />
+        <DropdownMenuGroup>
+          <ViewDialog id={_id} />
+          <DialogForm id={_id} refetch={refreshTable} />
+        </DropdownMenuGroup>
+        <DropdownMenuSeparator />
+        <DropdownMenuGroup>
+          <StatusDialog id={_id} refetch={refreshTable} />
+        </DropdownMenuGroup>
+      </DropdownMenuContent>
+    </DropdownMenu>
+  )
+}
 
 const Page = () => {
   // Page States
@@ -44,7 +86,6 @@ const Page = () => {
     filter: filterState,
     sort: sortState,
   })
-
 
   // Fetch Data
   const { data, pageInfo } = useMemo(() => {
@@ -413,19 +454,7 @@ const Page = () => {
         rowSelection={rowSelection}
         actionButtons={<DialogForm refetch={refreshTable} />}
         rowViewDialog={<ViewDialog row={true} />}
-        actionsMenu={[
-          {
-            title: "Settings",
-            items: [
-              <ViewDialog key="view" />,
-              <DialogForm key="edit" refetch={refreshTable} />,
-            ],
-          },
-          {
-            title: "",
-            items: [<StatusDialog key="status" />],
-          },
-        ]}
+        actions={<ActionsColumn refreshTable={refreshTable} />}
       />
     </div>
   )
