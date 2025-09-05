@@ -31,6 +31,11 @@ export default function ViewDialog({
   row?: boolean
   label?: string
 }) {
+  const [internalOpen, setInternalOpen] = React.useState<boolean>(false)
+  if (open === undefined && setOpen === undefined) {
+    open = internalOpen
+    setOpen = setInternalOpen
+  }
   const { data, loading } = useFetchUser(id)
   const user = data?.fetchUser
 
