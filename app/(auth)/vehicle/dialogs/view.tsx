@@ -39,7 +39,11 @@ export default function ViewDialog({
           </DropdownMenuItem>
         </DialogTrigger>
       ) : null}
-      <DialogContent>
+      <DialogContent
+        onOpenAutoFocus={(e) => e.preventDefault()}
+        onInteractOutside={(e) => e.preventDefault()}
+        showCloseButton={false}
+      >
         <DialogHeader>
           <DialogTitle>View Vehicle</DialogTitle>
           <DialogDescription>Current Vehicle Information</DialogDescription>

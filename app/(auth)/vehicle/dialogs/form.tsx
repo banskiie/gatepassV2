@@ -138,6 +138,7 @@ const FormDialog = ({ id, refetch }: { id?: string; refetch?: () => void }) => {
       <DialogContent
         onOpenAutoFocus={(e) => e.preventDefault()}
         onInteractOutside={(e) => e.preventDefault()}
+        showCloseButton={false}
       >
         <DialogHeader>
           <DialogTitle>Vehicle Form</DialogTitle>

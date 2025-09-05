@@ -20,6 +20,8 @@ import { Separator } from "@/components/ui/separator"
 import { TPass } from "@/modules/shared/interfaces"
 import { IUser } from "@/modules/user/interfaces"
 import { cn } from "@/lib/utils"
+import { Loader2 } from "lucide-react"
+import { DialogOverlay } from "@/components/ui/dialog"
 
 export default function ViewDialog({
   id,
@@ -40,10 +42,8 @@ export default function ViewDialog({
       (key) => key !== "__typename" && request?.pendingApprovers[key]?.length
     )
 
-  if (loading) return <p>Loading...</p>
-
   return (
-    <Dialog modal open={open} onOpenChange={setOpen}>
+    <Dialog modal open={open} onOpenChange={setOpen} loading={loading}>
       {!row ? (
         <DialogTrigger asChild>
           <DropdownMenuItem onSelect={(e) => e.preventDefault()}>
@@ -51,7 +51,11 @@ export default function ViewDialog({
           </DropdownMenuItem>
         </DialogTrigger>
       ) : null}
-      <DialogContent>
+      <DialogContent
+        onOpenAutoFocus={(e) => e.preventDefault()}
+        onInteractOutside={(e) => e.preventDefault()}
+        showCloseButton={false}
+      >
         <DialogHeader>
           <DialogTitle>View Request</DialogTitle>
           <DialogDescription>Current Request Information</DialogDescription>

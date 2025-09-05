@@ -55,7 +55,11 @@ function MyProfile({ user }: { user: IUser }) {
           My Profile
         </DropdownMenuItem>
       </DialogTrigger>
-      <DialogContent>
+      <DialogContent
+        onOpenAutoFocus={(e) => e.preventDefault()}
+        onInteractOutside={(e) => e.preventDefault()}
+        showCloseButton={false}
+      >
         <DialogHeader>
           <DialogTitle>My Profile</DialogTitle>
           <DialogDescription>Current User Information</DialogDescription>

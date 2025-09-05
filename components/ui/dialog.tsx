@@ -2,14 +2,42 @@
 
 import * as React from "react"
 import * as DialogPrimitive from "@radix-ui/react-dialog"
-import { XIcon } from "lucide-react"
+import { Loader2, XIcon } from "lucide-react"
 
 import { cn } from "@/lib/utils"
 
 function Dialog({
+  loading = false,
+  children,
   ...props
-}: React.ComponentProps<typeof DialogPrimitive.Root>) {
-  return <DialogPrimitive.Root data-slot="dialog" {...props} />
+}: React.ComponentProps<typeof DialogPrimitive.Root> & {
+  loading?: boolean
+  children?: React.ReactNode
+}) {
+  return (
+    <DialogPrimitive.Root data-slot="dialog" {...props}>
+      {props.open && <DialogOverlay />}
+      {loading ? (
+        <>
+          <DialogTitle hidden className="sr-only">
+            Loading
+          </DialogTitle>
+          <DialogContent
+            className="bg-transparent shadow-none border-none"
+            showCloseButton={false}
+            onOpenAutoFocus={(e) => e.preventDefault()}
+            onInteractOutside={(e) => e.preventDefault()}
+          >
+            <div className="flex flex-col items-center justify-center min-h-[200px]">
+              <Loader2 className="mx-auto animate-spin text-white size-50" />
+            </div>
+          </DialogContent>
+        </>
+      ) : (
+        children
+      )}
+    </DialogPrimitive.Root>
+  )
 }
 
 function DialogTrigger({

@@ -38,7 +38,11 @@ export default function ViewDialog({
           </DropdownMenuItem>
         </DialogTrigger>
       ) : null}
-      <DialogContent>
+      <DialogContent
+        onOpenAutoFocus={(e) => e.preventDefault()}
+        onInteractOutside={(e) => e.preventDefault()}
+        showCloseButton={false}
+      >
         <DialogHeader>
           <DialogTitle>View Branch</DialogTitle>
           <DialogDescription>Current Branch Information</DialogDescription>
