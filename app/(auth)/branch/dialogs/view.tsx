@@ -30,7 +30,7 @@ export default function ViewDialog({
   const branch = data?.fetchBranch
 
   return (
-    <Dialog modal open={open} onOpenChange={setOpen}>
+    <Dialog modal open={open} onOpenChange={setOpen} loading={loading}>
       {!row ? (
         <DialogTrigger asChild>
           <DropdownMenuItem onSelect={(e) => e.preventDefault()}>

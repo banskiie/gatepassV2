@@ -24,7 +24,7 @@ const StatusDialog = ({
   const [open, setOpen] = useState<boolean>(false)
   const [isPending, startTransition] = useTransition()
   const [updateStatus] = useChangeBranchStatus()
-  const { data } = useFetchBranch(id || undefined)
+  const { data, loading } = useFetchBranch(id || undefined)
   const branch = data?.fetchBranch
 
   const onSubmit = () =>
@@ -44,7 +44,7 @@ const StatusDialog = ({
     })
 
   return (
-    <Dialog modal open={open} onOpenChange={setOpen}>
+    <Dialog modal open={open} onOpenChange={setOpen} loading={loading}>
       <DialogTrigger asChild>
         <DropdownMenuItem onSelect={(e) => e.preventDefault()}>
           Change Status

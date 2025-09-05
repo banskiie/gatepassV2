@@ -35,7 +35,7 @@ export default function ViewDialog({
   const user = data?.fetchUser
 
   return (
-    <Dialog modal open={open} onOpenChange={setOpen}>
+    <Dialog modal open={open} onOpenChange={setOpen} loading={loading}>
       {!row ? (
         <DialogTrigger asChild>
           <DropdownMenuItem onSelect={(e) => e.preventDefault()}>

@@ -31,7 +31,7 @@ export default function ViewDialog({
   const vehicle = data?.fetchVehicle
 
   return (
-    <Dialog modal open={open} onOpenChange={setOpen}>
+    <Dialog modal open={open} onOpenChange={setOpen} loading={loading}>
       {!row ? (
         <DialogTrigger asChild>
           <DropdownMenuItem onSelect={(e) => e.preventDefault()}>

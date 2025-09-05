@@ -35,7 +35,7 @@ import { BranchSchema } from "@/modules/branch/validation"
 const FormDialog = ({ id, refetch }: { id?: string; refetch?: () => void }) => {
   const [open, setOpen] = useState<boolean>(false)
   const [isPending, startTransition] = useTransition()
-  const { data } = useFetchBranch(id || undefined)
+  const { data, loading } = useFetchBranch(id || undefined)
   const [create] = useCreateBranch()
   const [update] = useUpdateBranch()
 
@@ -73,7 +73,7 @@ const FormDialog = ({ id, refetch }: { id?: string; refetch?: () => void }) => {
   }
 
   return (
-    <Dialog modal open={open} onOpenChange={setOpen}>
+    <Dialog modal open={open} onOpenChange={setOpen} loading={loading}>
       {id ? (
         <DialogTrigger asChild>
           <DropdownMenuItem onSelect={(e) => e.preventDefault()}>

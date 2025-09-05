@@ -27,7 +27,7 @@ const StatusDialog = ({
   const [open, setOpen] = useState<boolean>(false)
   const [isPending, startTransition] = useTransition()
   const [updateStatus] = useChangeDepartmentStatus()
-  const { data } = useFetchDepartment(id || undefined)
+  const { data, loading } = useFetchDepartment(id || undefined)
   const department = data?.fetchDepartment
 
   const onSubmit = () =>
@@ -47,7 +47,7 @@ const StatusDialog = ({
     })
 
   return (
-    <Dialog modal open={open} onOpenChange={setOpen}>
+    <Dialog modal open={open} onOpenChange={setOpen} loading={loading}>
       <DialogTrigger asChild>
         <DropdownMenuItem onSelect={(e) => e.preventDefault()}>
           Change Status

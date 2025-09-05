@@ -55,23 +55,28 @@ import { Badge } from "@/components/ui/badge"
 const FormDialog = ({ id, refetch }: { id?: string; refetch?: () => void }) => {
   const [open, setOpen] = useState<boolean>(false)
   const [isPending, startTransition] = useTransition()
-  const { data } = useFetchVehicle(id || undefined)
+  const { data, loading: dataLoading } = useFetchVehicle(id || undefined)
   // Branch Options
-  const { data: branchData } = useFetchBranchOptions()
+  const { data: branchData, loading: branchLoading } = useFetchBranchOptions()
   const branchOptions = branchData?.fetchBranchOptions || []
   const [openBranchOptions, setOpenBranchOptions] = useState<boolean>(false)
   // Department Options
-  const { data: departmentData } = useFetchDepartmentOptions()
+  const { data: departmentData, loading: departmentLoading } =
+    useFetchDepartmentOptions()
   const departmentOptions = departmentData?.fetchDepartmentOptions || []
   const [openDepartmentOptions, setOpenDepartmentOptions] =
     useState<boolean>(false)
   // Approvers
-  const { data: approverData } = useFetchVehicleApproverOptions()
+  const { data: approverData, loading: approverLoading } =
+    useFetchVehicleApproverOptions()
   const approverOptions = approverData?.fetchVehicleApproverOptions || []
   const [openApproverOptions, setOpenApproverOptions] = useState<boolean>(false)
   // Mutations
   const [create] = useCreateVehicle()
   const [update] = useUpdateVehicle()
+  // Main Loading
+  const loading =
+    dataLoading || branchLoading || departmentLoading || approverLoading
 
   const form = useForm<z.infer<typeof VehicleSchema>>({
     resolver: zodResolver(VehicleSchema),
@@ -120,7 +125,7 @@ const FormDialog = ({ id, refetch }: { id?: string; refetch?: () => void }) => {
   }
 
   return (
-    <Dialog modal open={open} onOpenChange={setOpen}>
+    <Dialog modal open={open} onOpenChange={setOpen} loading={loading}>
       {id ? (
         <DialogTrigger asChild>
           <DropdownMenuItem onSelect={(e) => e.preventDefault()}>

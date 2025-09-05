@@ -60,13 +60,14 @@ import { Badge } from "@/components/ui/badge"
 const FormDialog = ({ id, refetch }: { id?: string; refetch?: () => void }) => {
   const [open, setOpen] = useState<boolean>(false)
   const [isPending, startTransition] = useTransition()
-  const { data } = useFetchUser(id || undefined)
+  const { data, loading: dataLoading } = useFetchUser(id || undefined)
   // Branch Options
-  const { data: branchData } = useFetchBranchOptions()
+  const { data: branchData, loading: branchLoading } = useFetchBranchOptions()
   const branchOptions = branchData?.fetchBranchOptions || []
   const [openBranchOptions, setOpenBranchOptions] = useState<boolean>(false)
   // Department Options
-  const { data: departmentData } = useFetchDepartmentOptions()
+  const { data: departmentData, loading: departmentLoading } =
+    useFetchDepartmentOptions()
   const departmentOptions = departmentData?.fetchDepartmentOptions || []
   const [openDepartmentOptions, setOpenDepartmentOptions] =
     useState<boolean>(false)
@@ -92,16 +93,25 @@ const FormDialog = ({ id, refetch }: { id?: string; refetch?: () => void }) => {
     useState<boolean>(false)
   useState<boolean>(false)
   // Approvers
-  const { data: approverData } = useFetchApproverOptions()
+  const { data: approverData, loading: approverLoading } =
+    useFetchApproverOptions()
   const approverOptions = approverData?.fetchApproverOptions || []
   const [openApproverOptions, setOpenApproverOptions] = useState<boolean>(false)
   // Endorsers
-  const { data: endorserData } = useFetchEndorserOptions()
+  const { data: endorserData, loading: endorserLoading } =
+    useFetchEndorserOptions()
   const endorserOptions = endorserData?.fetchEndorserOptions || []
   const [openEndorserOptions, setOpenEndorserOptions] = useState<boolean>(false)
   // Mutations
   const [create] = useCreateUser()
   const [update] = useUpdateUser()
+  // Main Loading
+  const loading =
+    dataLoading ||
+    branchLoading ||
+    departmentLoading ||
+    approverLoading ||
+    endorserLoading
 
   const form = useForm<z.infer<typeof UserSchema>>({
     resolver: zodResolver(UserSchema),
@@ -157,7 +167,7 @@ const FormDialog = ({ id, refetch }: { id?: string; refetch?: () => void }) => {
   }
 
   return (
-    <Dialog modal open={open} onOpenChange={setOpen}>
+    <Dialog modal open={open} onOpenChange={setOpen} loading={loading}>
       {id ? (
         <DialogTrigger asChild>
           <DropdownMenuItem onSelect={(e) => e.preventDefault()}>
