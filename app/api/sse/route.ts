@@ -10,19 +10,27 @@ export async function GET(req: NextRequest) {
 
   const stream = new ReadableStream({
     start(controller) {
+      // 1️⃣ Set the automatic reconnect interval (in milliseconds)
+      controller.enqueue(encoder.encode("retry: 3000\n\n")) // 3 seconds
+
+      // 2️⃣ Optional: send initial connection event
       const send = (data: any) => {
         controller.enqueue(encoder.encode(`data: ${JSON.stringify(data)}\n\n`))
       }
-
-      // Initial event
       send({ message: "Connected to SSE" })
 
-      // Subscribe
+      // 3️⃣ Subscribe to your events
       const listener = (payload: any) => send(payload)
       events.on("update", listener)
 
-      // Cleanup
+      // 4️⃣ Heartbeat to prevent idle disconnect
+      const heartbeat = setInterval(() => {
+        controller.enqueue(encoder.encode(": heartbeat\n\n"))
+      }, 20000)
+
+      // 5️⃣ Cleanup when client disconnects
       req.signal.addEventListener("abort", () => {
+        clearInterval(heartbeat)
         events.removeListener("update", listener)
         controller.close()
       })

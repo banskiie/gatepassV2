@@ -6,6 +6,8 @@ export const RequestSchema = z.object({
   isGuest: z.boolean(),
   guestName: z.string().trim().optional(),
   gatepassType: z.array(z.enum(Passes)).min(1),
+  hasItems: z.boolean(), // Extra field to indicate if there are items to be carried
+  hasVehicle: z.boolean(), // Extra field to indicate if a vehicle will be used
   isBusinessTrip: z.boolean(),
   startingBranch: z.string().nonempty("Starting branch is required").trim(),
   purposes: z

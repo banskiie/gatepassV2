@@ -70,17 +70,6 @@ const branchResolvers = {
         const branch = await branchService.createBranch(input)
         if (!branch) throw new Error("Failed to create branch")
 
-        // Push event
-        events.emit("update", {
-          type: "BRANCH_UPDATE",
-          payload: {
-            refetch: true,
-            message: `${ctx.session.user.firstName} ${ctx.session.user.lastName} created a branch: ${branch.name}.`,
-            roles: ["admin", "hr"],
-            receivers: [],
-          },
-        })
-
         return {
           ok: true,
           message: "Branch created successfully",
@@ -95,17 +84,6 @@ const branchResolvers = {
       try {
         const branch = await branchService.updateBranch(input._id, input)
         if (!branch) throw new Error("Failed to update branch")
-
-        // Push event
-        events.emit("update", {
-          type: "BRANCH_UPDATE",
-          payload: {
-            refetch: true,
-            message: `${ctx.session.user.firstName} ${ctx.session.user.lastName} updated a branch: ${branch.name}.`,
-            roles: ["admin", "hr"],
-            receivers: [],
-          },
-        })
 
         return {
           ok: true,
@@ -125,16 +103,6 @@ const branchResolvers = {
       try {
         const branch = await branchService.changeBranchStatus(_id, status)
         if (!branch) throw new Error("Failed to change branch status")
-
-        events.emit("update", {
-          type: "BRANCH_UPDATE",
-          payload: {
-            refetch: true,
-            message: `${ctx.session.user.firstName} ${ctx.session.user.lastName} updated a branch: ${branch.name}.`,
-            roles: ["admin", "hr"],
-            receivers: [],
-          },
-        })
 
         return {
           ok: true,

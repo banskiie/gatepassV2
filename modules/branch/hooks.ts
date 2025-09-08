@@ -44,6 +44,7 @@ export const useFetchBranchTable = ({
       sort,
     },
     fetchPolicy: "network-only",
+    pollInterval: 15000, // Refetch data every 5 seconds
   })
 
 // Mutations

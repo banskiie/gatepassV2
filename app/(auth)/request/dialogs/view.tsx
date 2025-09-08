@@ -207,7 +207,7 @@ export default function ViewDialog({
                               >
                                 {key.replace("_", " ")}
                               </span>
-                              <span> - </span>
+                              <span> → </span>
                               <span>
                                 {request?.pendingApprovers[key]
                                   ?.map(
