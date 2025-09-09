@@ -21,9 +21,9 @@ import {
 } from "@/components/ui/form"
 import { Input } from "@/components/ui/input"
 import { zodResolver } from "@hookform/resolvers/zod"
-import { Check, ChevronsUpDown, PlusCircle } from "lucide-react"
+import { Check, ChevronsUpDown, PlusCircle, Trash2 } from "lucide-react"
 import { useTransition, useEffect, useState } from "react"
-import { useForm } from "react-hook-form"
+import { useFieldArray, useForm } from "react-hook-form"
 import { z } from "zod"
 import { useCreateRequest, useUpdateRequest } from "@/modules/request/hooks"
 import { RequestSchema } from "@/modules/request/validation"
@@ -50,8 +50,86 @@ import { cn } from "@/lib/utils"
 import { useFetchBranchOptions } from "@/modules/branch/hooks"
 import { addHours } from "date-fns"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
+import { useFetchVehicleOptions } from "@/modules/vehicle/hooks"
+import { Separator } from "@/components/ui/separator"
+import {
+  Select,
+  SelectContent,
+  SelectGroup,
+  SelectItem,
+  SelectLabel,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select"
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from "@/components/ui/alert-dialog"
 
-const FormDialog = ({ id, refetch }: { id?: string; refetch?: () => void }) => {
+function FormWarning({
+  onSubmit,
+  onCancel,
+}: {
+  onSubmit: () => void
+  onCancel: () => void
+}) {
+  const [open, setOpen] = useState<boolean>(false)
+  return (
+    <AlertDialog open={open} onOpenChange={setOpen}>
+      <AlertDialogTrigger asChild>
+        <Button type="button">Submit</Button>
+      </AlertDialogTrigger>
+      <AlertDialogContent>
+        <AlertDialogHeader>
+          <AlertDialogTitle>Are you absolutely sure?</AlertDialogTitle>
+          <AlertDialogDescription>
+            <span className="block">
+              Do you have a <span className="font-semibold">vehicle</span> or{" "}
+              <span className="font-semibold">items</span> to be carried?
+            </span>
+            <span className="block text-destructive">
+              (Naa pa bay <span className="font-semibold">sakyanan</span> og{" "}
+              <span className="font-semibold">mga butang</span> nga dad-on?)
+            </span>
+            <span className="block mt-4">
+              Click{" "}
+              <span className="font-semibold underline text-black">
+                Continue
+              </span>{" "}
+              to submit your gatepass.
+            </span>
+            <span className="block">
+              Click{" "}
+              <span className="font-semibold underline text-black">Cancel</span>{" "}
+              to add vehicle or items.
+            </span>
+          </AlertDialogDescription>
+        </AlertDialogHeader>
+        <AlertDialogFooter>
+          <AlertDialogCancel
+            type="button"
+            onClick={() => {
+              onCancel()
+              setOpen(false)
+            }}
+          >
+            Cancel
+          </AlertDialogCancel>
+          <AlertDialogAction onClick={onSubmit}>Continue</AlertDialogAction>
+        </AlertDialogFooter>
+      </AlertDialogContent>
+    </AlertDialog>
+  )
+}
+
+function FormDialog({ id, refetch }: { id?: string; refetch?: () => void }) {
   const { data: session, status }: any = useSession()
   const [open, setOpen] = useState<boolean>(false)
   const [isPending, startTransition] = useTransition()
@@ -77,15 +155,21 @@ const FormDialog = ({ id, refetch }: { id?: string; refetch?: () => void }) => {
       : userData?.fetchUserOptions.filter(
           (u: IOption) =>
             subordinates.includes(u.value as string) ||
-            u.value === user._id.toString()
+            u.value === user?._id.toString()
         )) || []
   const [openUserOptions, setOpenUserOptions] = useState<boolean>(false)
   // Branches
-  const { data: branchData, loading: branchLoading } = useFetchBranchOptions()
+  const { data: branchData } = useFetchBranchOptions()
   const branchOptions = branchData?.fetchBranchOptions || []
   const [openBranchOptions, setOpenBranchOptions] = useState<boolean>(false)
+  // Branches
+  const { data: vehicleData } = useFetchVehicleOptions()
+  const vehicleOptions = vehicleData?.fetchVehicleOptions || []
+  const [openVehicleOptions, setOpenVehicleOptions] = useState<boolean>(false)
   // Loading
   const loading = status === "loading" || requestLoading || userLoading
+  // Tabs
+  const [activeTab, setActiveTab] = useState<string>("info")
 
   const form = useForm<z.infer<typeof RequestSchema>>({
     resolver: zodResolver(RequestSchema),
@@ -100,8 +184,35 @@ const FormDialog = ({ id, refetch }: { id?: string; refetch?: () => void }) => {
       expectedReturn: new Date(addHours(new Date(), 4)),
       hasItems: false,
       hasVehicle: false,
+      vehicle: null,
+      purposes: [{ destination: "", reason: "" }],
+      items: [],
     },
   })
+
+  const {
+    fields: purposes,
+    append: addPurpose,
+    remove: removePurpose,
+  } = useFieldArray<any>({
+    control: form.control,
+    name: "purposes",
+  })
+
+  const {
+    fields: items,
+    append: addItem,
+    remove: removeItem,
+  } = useFieldArray<any>({
+    control: form.control,
+    name: "items",
+  })
+
+  useEffect(() => {
+    if (form.formState.errors) {
+      console.log("Form errors:", form.formState.errors)
+    }
+  }, [form.formState.errors])
 
   // Form Settings
   const isImportantLeave =
@@ -117,6 +228,12 @@ const FormDialog = ({ id, refetch }: { id?: string; refetch?: () => void }) => {
         startingBranch: request.startingBranch?._id || "",
         expectedDeparture: new Date(request.expectedDeparture),
         expectedReturn: new Date(request.expectedReturn),
+        hasVehicle: !!(
+          request.gatepassType.includes("vehicle") && request.vehicle
+        ),
+        hasItems: !!(request.items && request.items.length),
+        vehicle: request.vehicle?._id || null,
+        items: request?.items || [],
       })
     }
   }, [data, form])
@@ -124,9 +241,13 @@ const FormDialog = ({ id, refetch }: { id?: string; refetch?: () => void }) => {
   const onSubmit = (payload: z.infer<typeof RequestSchema>) =>
     startTransition(async () => {
       try {
+        const { hasVehicle, hasItems, ...modifiedPayload } = payload
+        console.log(payload)
         const res = id
-          ? await update({ variables: { input: { _id: id, ...payload } } })
-          : await create({ variables: { input: payload } })
+          ? await update({
+              variables: { input: { _id: id, ...modifiedPayload } },
+            })
+          : await create({ variables: { input: modifiedPayload } })
         if (res) {
           onClose()
           refetch?.()
@@ -139,7 +260,7 @@ const FormDialog = ({ id, refetch }: { id?: string; refetch?: () => void }) => {
 
   const onClose = () => {
     form.reset({
-      // Reset Dates to latest values
+      ...form.formState.defaultValues,
       expectedDeparture: new Date(),
       expectedReturn: new Date(addHours(new Date(), 4)),
     })
@@ -176,13 +297,15 @@ const FormDialog = ({ id, refetch }: { id?: string; refetch?: () => void }) => {
         </DialogHeader>
         <Form {...form}>
           <form onSubmit={form.handleSubmit(onSubmit)}>
-            <Tabs defaultValue="info">
+            <Tabs value={activeTab} onValueChange={setActiveTab}>
               <TabsList className="w-full grid grid-cols-2">
                 <TabsTrigger value="info">Info</TabsTrigger>
-                <TabsTrigger value="gatepass">Gate Pass</TabsTrigger>
+                <TabsTrigger value="gatepass" disabled={isImportantLeave}>
+                  Gate Pass
+                </TabsTrigger>
               </TabsList>
               <TabsContent value="info">
-                <div className="grid grid-cols-2 gap-3 mt-2 mb-4 max-h-3/5">
+                <div className="grid grid-cols-2 gap-3 mt-2 mb-4 h-[60vh] overflow-y-auto content-start">
                   {form.watch("isGuest") ? (
                     <FormField
                       control={form.control}
@@ -340,10 +463,26 @@ const FormDialog = ({ id, refetch }: { id?: string; refetch?: () => void }) => {
                                       form.watch("gatepassType") || []
                                     ).includes("sick_leave")}
                                     onCheckedChange={(checked: boolean) => {
+                                      const carryOverValues = {
+                                        createdFor:
+                                          form.getValues("createdFor"),
+                                        isGuest: form.getValues("isGuest"),
+                                        guestName: form.getValues("guestName"),
+                                        startingBranch:
+                                          form.getValues("startingBranch"),
+                                        expectedDeparture:
+                                          form.getValues("expectedDeparture"),
+                                        purposes: [
+                                          form.getValues("purposes")[0],
+                                        ],
+                                      }
+                                      // Carry over values when switching to sick leave
                                       if (checked) {
-                                        form.setValue("gatepassType", [
-                                          "sick_leave",
-                                        ])
+                                        form.reset({
+                                          ...form.formState.defaultValues,
+                                          ...carryOverValues,
+                                          gatepassType: ["sick_leave"],
+                                        })
                                       } else {
                                         form.setValue("gatepassType", [
                                           "itinerary",
@@ -430,7 +569,7 @@ const FormDialog = ({ id, refetch }: { id?: string; refetch?: () => void }) => {
                                               ? ""
                                               : selected
                                           )
-                                          setOpenUserOptions(false)
+                                          setOpenBranchOptions(false)
                                         }}
                                       >
                                         {t.label}
@@ -537,10 +676,86 @@ const FormDialog = ({ id, refetch }: { id?: string; refetch?: () => void }) => {
                       )}
                     />
                   )}
+                  <Separator className="col-span-2" />
+                  {purposes.map((field, index) => (
+                    <div
+                      key={field.id}
+                      className="col-span-2 flex flex-col gap-3 my-0.5"
+                    >
+                      <FormField
+                        control={form.control}
+                        name={`purposes.${index}.destination`}
+                        render={({ field }) => (
+                          <FormItem className="col-span-2">
+                            <FormLabel>Destination</FormLabel>
+                            <FormControl>
+                              <Input
+                                {...field}
+                                placeholder="Destination"
+                                value={field.value || ""}
+                                disabled={isPending}
+                              />
+                            </FormControl>
+                            <FormMessage />
+                          </FormItem>
+                        )}
+                      />
+                      <FormField
+                        control={form.control}
+                        name={`purposes.${index}.reason`}
+                        render={({ field }) => (
+                          <FormItem className="col-span-2">
+                            <FormLabel>Reason</FormLabel>
+                            <FormControl>
+                              <div className="flex">
+                                <Input
+                                  {...field}
+                                  placeholder="Reason"
+                                  value={field.value || ""}
+                                  disabled={isPending}
+                                  aria-invalid={
+                                    !!form.formState.errors?.purposes?.[index]
+                                      ?.reason
+                                  }
+                                  className="rounded-r-none"
+                                />
+                                <Button
+                                  size="icon"
+                                  type="button"
+                                  variant="outline"
+                                  onClick={() => {
+                                    if (purposes.length > 1)
+                                      removePurpose(index)
+                                    else
+                                      form.setValue("purposes", [
+                                        { destination: "", reason: "" },
+                                      ])
+                                  }}
+                                  className="rounded-l-none border-l-0 text-destructive hover:bg-destructive hover:text-white"
+                                >
+                                  <Trash2 />
+                                </Button>
+                              </div>
+                            </FormControl>
+                            <FormMessage />
+                          </FormItem>
+                        )}
+                      />
+                    </div>
+                  ))}
+                  {isImportantLeave ? null : (
+                    <Button
+                      className="col-span-2"
+                      type="button"
+                      onClick={addPurpose}
+                    >
+                      Add Purpose
+                    </Button>
+                  )}
                 </div>
               </TabsContent>
               <TabsContent value="gatepass">
-                <div className="grid grid-cols-2 gap-3 mt-2 mb-4 max-h-3/5">
+                <div className="grid grid-cols-2 gap-3 mt-2 mb-4 h-[60vh] overflow-y-auto content-start">
                   <FormField
                     control={form.control}
                     name="hasVehicle"
@@ -552,8 +767,20 @@ const FormDialog = ({ id, refetch }: { id?: string; refetch?: () => void }) => {
                               checked={field.value}
                               onCheckedChange={(checked: boolean) => {
                                 field.onChange(checked)
-                                form.setValue("guestName", "")
-                                form.setValue("createdFor", "")
+                                if (checked) {
+                                  form.setValue("gatepassType", [
+                                    ...form.watch("gatepassType"),
+                                    "vehicle",
+                                  ])
+                                } else {
+                                  form.setValue(
+                                    "gatepassType",
+                                    form
+                                      .watch("gatepassType")
+                                      .filter((t: string) => t !== "vehicle")
+                                  )
+                                }
+                                form.setValue("vehicle", null)
                               }}
                             />
                             <div className="flex flex-col">
@@ -579,8 +806,19 @@ const FormDialog = ({ id, refetch }: { id?: string; refetch?: () => void }) => {
                               checked={field.value}
                               onCheckedChange={(checked: boolean) => {
                                 field.onChange(checked)
-                                form.setValue("guestName", "")
-                                form.setValue("createdFor", "")
+                                form.setValue(
+                                  "items",
+                                  checked
+                                    ? [
+                                        {
+                                          name: "",
+                                          quantity: 1,
+                                          uom: "",
+                                          return: false,
+                                        },
+                                      ]
+                                    : []
+                                )
                               }}
                             />
                             <div className="flex flex-col">
@@ -595,10 +833,340 @@ const FormDialog = ({ id, refetch }: { id?: string; refetch?: () => void }) => {
                       </FormItem>
                     )}
                   />
+                  {form.watch("hasVehicle") ? (
+                    <>
+                      <Separator className="col-span-2" />
+                      <FormField
+                        control={form.control}
+                        name="vehicle"
+                        render={({ field }) => (
+                          <FormItem className="col-span-2">
+                            <FormLabel>Vehicle</FormLabel>
+                            <FormControl>
+                              <Popover
+                                open={openVehicleOptions}
+                                onOpenChange={setOpenVehicleOptions}
+                                modal
+                              >
+                                <PopoverTrigger asChild>
+                                  <FormControl>
+                                    <Button
+                                      variant="outline"
+                                      role="combobox"
+                                      className={`w-full flex items-center justify-between font-normal ${
+                                        field.value
+                                          ? ""
+                                          : "text-muted-foreground"
+                                      }`}
+                                    >
+                                      {field.value
+                                        ? vehicleOptions.find(
+                                            (t: IOption) =>
+                                              t.value === field.value
+                                          )?.label
+                                        : "Select vehicle"}
+                                      <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
+                                    </Button>
+                                  </FormControl>
+                                </PopoverTrigger>
+                                <PopoverContent className="p-0">
+                                  <Command>
+                                    <CommandInput placeholder="Search vehicles..." />
+                                    <CommandList>
+                                      <CommandGroup heading="Vehicles">
+                                        {vehicleOptions.map((t: IOption) => (
+                                          <CommandItem
+                                            value={t.label}
+                                            key={t.value as string}
+                                            onSelect={() => {
+                                              const selected =
+                                                vehicleOptions.find(
+                                                  (to: IOption) =>
+                                                    to.label === t.label
+                                                )?.value
+                                              field.onChange(
+                                                field.value === selected
+                                                  ? ""
+                                                  : selected
+                                              )
+                                              setOpenVehicleOptions(false)
+                                            }}
+                                          >
+                                            {t.label}
+                                            <Check
+                                              className={cn(
+                                                "ml-auto",
+                                                field.value?.includes(t.value)
+                                                  ? "opacity-100"
+                                                  : "opacity-0"
+                                              )}
+                                            />
+                                          </CommandItem>
+                                        ))}
+                                      </CommandGroup>
+                                    </CommandList>
+                                    <CommandEmpty>
+                                      No vehicle found.
+                                    </CommandEmpty>
+                                  </Command>
+                                </PopoverContent>
+                              </Popover>
+                            </FormControl>
+                            <FormMessage />
+                          </FormItem>
+                        )}
+                      />
+                    </>
+                  ) : null}
+                  {form.watch("hasItems") ? (
+                    <>
+                      <Separator className="col-span-2" />
+                      {items.map((field, index) => (
+                        <div
+                          key={field.id}
+                          className="col-span-2 grid grid-cols-4 items-start content-start gap-3 my-0.5"
+                        >
+                          <FormField
+                            control={form.control}
+                            name={`items.${index}.name`}
+                            render={({ field }) => (
+                              <FormItem className="col-span-4">
+                                <FormLabel>Item Name</FormLabel>
+                                <FormControl>
+                                  <div className="flex">
+                                    <Input
+                                      {...field}
+                                      placeholder="Item Name"
+                                      value={field.value || ""}
+                                      disabled={isPending}
+                                      className="rounded-r-none"
+                                      aria-invalid={
+                                        !!form.formState.errors?.items?.[index]
+                                          ?.name
+                                      }
+                                    />
+                                    <Button
+                                      size="icon"
+                                      type="button"
+                                      variant="outline"
+                                      onClick={() => {
+                                        if (items.length > 1) removeItem(index)
+                                        else
+                                          form.setValue("items", [
+                                            {
+                                              name: "",
+                                              quantity: 1,
+                                              uom: "",
+                                              return: false,
+                                            },
+                                          ])
+                                      }}
+                                      className="rounded-l-none border-l-0 hover:bg-destructive hover:text-white"
+                                    >
+                                      <Trash2 />
+                                    </Button>
+                                  </div>
+                                </FormControl>
+                                <FormMessage />
+                              </FormItem>
+                            )}
+                          />
+                          <FormField
+                            control={form.control}
+                            name={`items.${index}.quantity`}
+                            render={({ field }) => (
+                              <FormItem className="col-span-1">
+                                <FormLabel>Qty.</FormLabel>
+                                <FormControl>
+                                  <Input
+                                    {...field}
+                                    placeholder="Qty."
+                                    value={field.value || 1}
+                                    disabled={isPending}
+                                    type="number"
+                                    min={1}
+                                  />
+                                </FormControl>
+                                <FormMessage />
+                              </FormItem>
+                            )}
+                          />
+                          <FormField
+                            control={form.control}
+                            name={`items.${index}.uom`}
+                            render={({ field }) => (
+                              <FormItem className="col-span-1">
+                                <FormLabel>Unit</FormLabel>
+                                <FormControl>
+                                  <Select
+                                    value={field.value}
+                                    onValueChange={field.onChange}
+                                  >
+                                    <SelectTrigger
+                                      aria-invalid={
+                                        !!form.formState.errors?.items?.[index]
+                                          ?.uom
+                                      }
+                                      disabled={isPending}
+                                      className="w-full"
+                                    >
+                                      <SelectValue placeholder="Unit" />
+                                    </SelectTrigger>
+                                    <SelectContent>
+                                      <SelectGroup>
+                                        <SelectLabel>
+                                          Unit of Measure
+                                        </SelectLabel>
+                                        <SelectItem value="pc(s)">
+                                          piece
+                                          {form.watch(
+                                            `items.${index}.quantity`
+                                          ) > 1
+                                            ? "s"
+                                            : ""}
+                                        </SelectItem>
+                                        <SelectItem value="unit(s)">
+                                          unit
+                                          {form.watch(
+                                            `items.${index}.quantity`
+                                          ) > 1
+                                            ? "s"
+                                            : ""}
+                                        </SelectItem>
+                                        <SelectItem value="ton(s)">
+                                          ton
+                                          {form.watch(
+                                            `items.${index}.quantity`
+                                          ) > 1
+                                            ? "s"
+                                            : ""}
+                                        </SelectItem>
+                                        <SelectItem value="gallon(s)">
+                                          gallon
+                                          {form.watch(
+                                            `items.${index}.quantity`
+                                          ) > 1
+                                            ? "s"
+                                            : ""}
+                                        </SelectItem>
+                                        <SelectItem value="liter(s)">
+                                          liter
+                                          {form.watch(
+                                            `items.${index}.quantity`
+                                          ) > 1
+                                            ? "s"
+                                            : ""}
+                                        </SelectItem>
+                                        <SelectItem value="kilo(s)">
+                                          kilo
+                                          {form.watch(
+                                            `items.${index}.quantity`
+                                          ) > 1
+                                            ? "s"
+                                            : ""}
+                                        </SelectItem>
+                                        <SelectItem value="pack(s)">
+                                          pack
+                                          {form.watch(
+                                            `items.${index}.quantity`
+                                          ) > 1
+                                            ? "s"
+                                            : ""}
+                                        </SelectItem>
+                                        <SelectItem value="box(es)">
+                                          box
+                                          {form.watch(
+                                            `items.${index}.quantity`
+                                          ) > 1
+                                            ? "es"
+                                            : ""}
+                                        </SelectItem>
+                                        <SelectItem value="pair(s)">
+                                          pair
+                                          {form.watch(
+                                            `items.${index}.quantity`
+                                          ) > 1
+                                            ? "s"
+                                            : ""}
+                                        </SelectItem>
+                                        <SelectItem value="set(s)">
+                                          set
+                                          {form.watch(
+                                            `items.${index}.quantity`
+                                          ) > 1
+                                            ? "s"
+                                            : ""}
+                                        </SelectItem>
+                                        <SelectItem value="meter(s)">
+                                          meter
+                                          {form.watch(
+                                            `items.${index}.quantity`
+                                          ) > 1
+                                            ? "s"
+                                            : ""}
+                                        </SelectItem>
+                                        <SelectItem value="sack(s)">
+                                          sack
+                                          {form.watch(
+                                            `items.${index}.quantity`
+                                          ) > 1
+                                            ? "s"
+                                            : ""}
+                                        </SelectItem>
+                                      </SelectGroup>
+                                    </SelectContent>
+                                  </Select>
+                                </FormControl>
+                                <FormMessage />
+                              </FormItem>
+                            )}
+                          />
+                          <FormField
+                            control={form.control}
+                            name={`items.${index}.return`}
+                            render={({ field }) => (
+                              <FormItem className="col-span-2 h-full">
+                                <FormControl>
+                                  <div className="flex items-center gap-2.5">
+                                    <Checkbox
+                                      checked={field.value}
+                                      onCheckedChange={field.onChange}
+                                    />
+                                    <div className="flex flex-col">
+                                      <FormLabel>
+                                        Item to be Returned?
+                                      </FormLabel>
+                                      <span className="text-muted-foreground text-xs">
+                                        Check if the item is to be returned.
+                                      </span>
+                                    </div>
+                                  </div>
+                                </FormControl>
+                                <FormMessage />
+                              </FormItem>
+                            )}
+                          />
+                        </div>
+                      ))}
+                      <Button
+                        className="col-span-2"
+                        type="button"
+                        onClick={() =>
+                          addItem({
+                            name: "",
+                            quantity: 1,
+                            uom: "",
+                            return: false,
+                          })
+                        }
+                      >
+                        Add Item
+                      </Button>
+                    </>
+                  ) : null}
                 </div>
               </TabsContent>
             </Tabs>
-
             <DialogFooter>
               <DialogClose asChild>
                 <Button
@@ -609,7 +1177,10 @@ const FormDialog = ({ id, refetch }: { id?: string; refetch?: () => void }) => {
                   Close
                 </Button>
               </DialogClose>
-              <Button disabled={isPending}>Submit</Button>
+              <FormWarning
+                onCancel={() => setActiveTab("gatepass")}
+                onSubmit={() => form.handleSubmit(onSubmit)()}
+              />
             </DialogFooter>
           </form>
         </Form>

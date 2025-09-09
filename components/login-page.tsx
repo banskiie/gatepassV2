@@ -30,6 +30,8 @@ import {
   AlertDialogCancel,
 } from "@/components/ui/alert-dialog"
 import CryptoJS from "crypto-js"
+import { Separator } from "./ui/separator"
+import FormDialog from "@/app/(auth)/request/dialogs/form"
 
 function ForgotPasswordDialog() {
   return (
@@ -64,14 +66,15 @@ export default function Login() {
   })
   const router = useRouter()
 
-
-
   const onSubmit = (payload: z.infer<typeof LoginSchema>) =>
     startTransition(async () => {
       try {
         if (!process.env.NEXT_PUBLIC_NEXTAUTH_SECRET)
           throw new Error("Network error. Please try again later.")
-        const enc = CryptoJS.AES.encrypt(JSON.stringify(payload), process.env.NEXT_PUBLIC_NEXTAUTH_SECRET).toString()
+        const enc = CryptoJS.AES.encrypt(
+          JSON.stringify(payload),
+          process.env.NEXT_PUBLIC_NEXTAUTH_SECRET
+        ).toString()
         const res = await signIn("credentials", {
           enc,
           redirect: false,
@@ -103,63 +106,65 @@ export default function Login() {
           </div>
           <div className="w-[360px] mt-2">
             <Clock
-              className="w-full bg-primary text-white text-center rounded-tr rounded-tl text-sm pt-0.5 block"
+              className="w-full bg-primary text-white text-center rounded-tr-md rounded-tl-md text-sm pt-0.5 block"
               timeFormat="EEEE, MMMM dd, yyyy"
             />
             <Clock
-              className="w-full text-4xl border border-primary text-center rounded-br rounded-bl font-bold block"
+              className="w-full text-4xl border border-primary text-center rounded-br-md rounded-bl-md font-bold block"
               timeFormat="hh:mm a"
             />
           </div>
         </div>
-        <Form {...form}>
-          <form
-            className="flex flex-col w-[360px] gap-4 h-3/5"
-            onSubmit={form.handleSubmit(onSubmit)}
-          >
-            <div className="flex flex-col gap-2.5">
-              <FormField
-                control={form.control}
-                name="username"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel className="text-primary">Username</FormLabel>
-                    <FormControl>
-                      <Input
-                        placeholder="@username"
-                        {...field}
-                        onChange={field.onChange}
-                        disabled={isPending}
-                      />
-                    </FormControl>
-                  </FormItem>
-                )}
-              />
-              <FormField
-                control={form.control}
-                name="password"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel className="text-primary">Password</FormLabel>
-                    <FormControl>
-                      <Input
-                        {...field}
-                        type="password"
-                        disabled={isPending}
-                        placeholder="•••••••"
-                      />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-            </div>
-            <Button disabled={isPending} className="mt-2">
-              Sign In
-            </Button>
-            <ForgotPasswordDialog />
-          </form>
-        </Form>
+        <div className="w-[360px] h-2/3 flex flex-col gap-3">
+          <Form {...form}>
+            <form
+              className="flex flex-col gap-4"
+              onSubmit={form.handleSubmit(onSubmit)}
+            >
+              <div className="flex flex-col gap-2.5">
+                <FormField
+                  control={form.control}
+                  name="username"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel className="text-primary">Username</FormLabel>
+                      <FormControl>
+                        <Input
+                          placeholder="@username"
+                          {...field}
+                          onChange={field.onChange}
+                          disabled={isPending}
+                        />
+                      </FormControl>
+                    </FormItem>
+                  )}
+                />
+                <FormField
+                  control={form.control}
+                  name="password"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel className="text-primary">Password</FormLabel>
+                      <FormControl>
+                        <Input
+                          {...field}
+                          type="password"
+                          disabled={isPending}
+                          placeholder="•••••••"
+                        />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+              </div>
+              <Button disabled={isPending} className="mt-2">
+                Sign In
+              </Button>
+              <ForgotPasswordDialog />
+            </form>
+          </Form>
+        </div>
         <span className="block absolute bottom-4 text-muted-foreground">
           © 2025 C-ONE Development Team 💻
         </span>

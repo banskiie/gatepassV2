@@ -23,9 +23,9 @@ const Request = new Schema<IRequest>(
     ],
     items: [
       {
-        name: { type: String, required: true },
-        quantity: { type: Number, required: true },
-        uom: { type: String, required: true },
+        name: { type: String, required: false },
+        quantity: { type: Number, required: false },
+        uom: { type: String, required: false },
         return: { type: Boolean, default: false },
       },
     ],

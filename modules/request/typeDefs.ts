@@ -1,6 +1,15 @@
 import gql from "graphql-tag"
 
 const requestTypeDefs = gql`
+  enum TableType {
+    admin
+    hr
+    monitoring
+    self
+    approver
+    endorser
+  }
+
   type Purpose {
     destination: String
     reason: String
@@ -120,6 +129,8 @@ const requestTypeDefs = gql`
     fetchRequests: [Request]
     fetchRequestTable(
       first: Int = 10
+      userId: ID
+      type: TableType
       after: ID
       search: String
       filter: [Filter]

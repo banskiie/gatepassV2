@@ -20,17 +20,20 @@ import { Separator } from "@/components/ui/separator"
 import { TPass } from "@/modules/shared/interfaces"
 import { IUser } from "@/modules/user/interfaces"
 import { cn } from "@/lib/utils"
+import Link from "next/link"
 
 export default function ViewDialog({
   id,
   open,
   setOpen,
-  row,
+  row = false,
+  insideView = false,
 }: {
   id?: string
   open?: boolean
   setOpen?: React.Dispatch<React.SetStateAction<boolean>>
   row?: boolean
+  insideView?: boolean
 }) {
   const { data, loading } = useFetchRequest(id)
   const request = data?.fetchRequest
@@ -42,13 +45,19 @@ export default function ViewDialog({
 
   return (
     <Dialog modal open={open} onOpenChange={setOpen}>
-      {!row ? (
+      {row ? null : insideView ? (
+        <DialogTrigger asChild>
+          <Link className="text-green-800 hover:underline font-medium" href="#">
+            View more details here
+          </Link>
+        </DialogTrigger>
+      ) : (
         <DialogTrigger asChild>
           <DropdownMenuItem onSelect={(e) => e.preventDefault()}>
             View
           </DropdownMenuItem>
         </DialogTrigger>
-      ) : null}
+      )}
       <DialogContent
         onOpenAutoFocus={(e) => e.preventDefault()}
         onInteractOutside={(e) => e.preventDefault()}
@@ -62,172 +71,210 @@ export default function ViewDialog({
         <div className="grid grid-cols-2 gap-2 max-h-[60vh] overflow-y-auto mt-2 mb-3">
           <div className="flex flex-col gap-0.5 col-span-2">
             <Label>Created By → Created For</Label>
-            {loading ? (
-              <Skeleton className="h-5 w-full" />
-            ) : (
-              <span className="block text-muted-foreground text-sm">
-                {request?.createdBy?.firstName} {request?.createdBy?.lastName} →{" "}
-                {request?.isGuest
-                  ? `${request?.guestName} (Guest)`
-                  : `${request?.createdFor?.firstName} ${request?.createdFor?.lastName}`}
-              </span>
-            )}
+            <span className="block text-muted-foreground text-sm">
+              {request?.createdBy?.firstName} {request?.createdBy?.lastName} →{" "}
+              {request?.isGuest
+                ? `${request?.guestName} (Guest)`
+                : `${request?.createdFor?.firstName} ${request?.createdFor?.lastName}`}
+            </span>
           </div>
           <div className="flex flex-col gap-0.5 col-span-2">
             <Label>Request Status</Label>
-            {loading ? (
-              <Skeleton className="h-5 w-full" />
-            ) : (
-              <span className="block text-muted-foreground text-sm">
-                <StatusBadge type={request?.requestStatus} />
-              </span>
-            )}
+            <span className="block text-muted-foreground text-sm">
+              <StatusBadge type={request?.requestStatus} />
+            </span>
           </div>
           <div className="flex flex-col gap-0.5 col-span-2">
             <Label>Type</Label>
-            {loading ? (
-              <Skeleton className="h-5 w-full" />
-            ) : (
-              <div className="flex flex-wrap gap-1">
-                {request?.gatepassType?.map((t: string) => (
-                  <TypeBadge type={t} key={t} />
-                ))}
-              </div>
-            )}
+            <div className="flex flex-wrap gap-1">
+              {request?.gatepassType?.map((t: string) => (
+                <TypeBadge type={t} key={t} />
+              ))}
+            </div>
           </div>
+          {request?.vehicle ? (
+            <div className="flex flex-col gap-0.5">
+              <Label>Vehicle</Label>
+              <span className="block text-muted-foreground text-sm">
+                {request?.vehicle?.name}
+              </span>
+            </div>
+          ) : null}
+          {request?.startingBranch ? (
+            <div className="flex flex-col gap-0.5">
+              <Label>Starting Branch</Label>
+              <span className="block text-muted-foreground text-sm">
+                {request?.startingBranch?.name}
+              </span>
+            </div>
+          ) : null}
+
           <div className="flex flex-col gap-0.5 col-span-2">
             <Label>Purpose</Label>
-            {loading ? (
-              <Skeleton className="h-5 w-full" />
-            ) : (
-              <div className="flex flex-wrap gap-1">
-                {request?.purposes?.map(
-                  (
-                    t: {
-                      destination: string
-                      reason: string
-                    },
-                    idx: number
-                  ) => (
-                    <span
-                      className="block text-muted-foreground text-sm"
-                      key={idx}
-                    >
-                      {t.destination} → {t.reason}
-                    </span>
-                  )
-                )}
-              </div>
-            )}
+            <div className="flex flex-wrap gap-1">
+              {request?.purposes?.map(
+                (
+                  t: {
+                    destination: string
+                    reason: string
+                  },
+                  idx: number
+                ) => (
+                  <span
+                    className="block text-muted-foreground text-sm"
+                    key={idx}
+                  >
+                    {t.destination} → {t.reason}
+                  </span>
+                )
+              )}
+            </div>
           </div>
+
           <Separator className="col-span-2" />
           {!!(request?.approvedBy && request?.approvedBy.length) ? (
             <div className="flex flex-col gap-0.5 col-span-2">
               <Label>Approved By</Label>
-              {loading ? (
-                <Skeleton className="h-5 w-full" />
-              ) : (
-                <div className="flex flex-col gap-0.5">
-                  {request.approvedBy.map(
-                    (
-                      a: {
-                        user: IUser
-                        pass: TPass
-                      },
-                      idx: number
-                    ) => (
-                      <div className="flex gap-1" key={idx}>
-                        <span className="block text-muted-foreground text-sm">
-                          <span
-                            className={cn(
-                              "font-medium capitalize" +
-                                (() => {
-                                  switch (a.pass) {
-                                    case "sick_leave":
-                                      return " text-blue-700"
-                                    case "vehicle":
-                                      return " text-orange-600"
-                                    case "itinerary":
-                                      return " text-green-700"
-                                    case "emergency":
-                                      return " text-destructive"
-                                    default:
-                                      return ""
-                                  }
-                                })()
-                            )}
-                          >
-                            {a.pass.replace("_", " ")}
-                          </span>{" "}
-                          → {a.user.firstName} {a.user.lastName}
-                        </span>
-                      </div>
-                    )
-                  )}
-                </div>
-              )}
+              <div className="flex flex-col gap-0.5">
+                {request.approvedBy.map(
+                  (
+                    a: {
+                      user: IUser
+                      pass: TPass
+                    },
+                    idx: number
+                  ) => (
+                    <div className="flex gap-1" key={idx}>
+                      <span className="block text-muted-foreground text-sm">
+                        <span
+                          className={cn(
+                            "font-medium capitalize" +
+                              (() => {
+                                switch (a.pass) {
+                                  case "sick_leave":
+                                    return " text-blue-700"
+                                  case "vehicle":
+                                    return " text-orange-600"
+                                  case "itinerary":
+                                    return " text-green-700"
+                                  case "emergency":
+                                    return " text-destructive"
+                                  default:
+                                    return ""
+                                }
+                              })()
+                          )}
+                        >
+                          {a.pass.replace("_", " ")}
+                        </span>{" "}
+                        → {a.user.firstName} {a.user.lastName}
+                      </span>
+                    </div>
+                  )
+                )}
+              </div>
+              <Separator className="col-span-2" />
+            </div>
+          ) : null}
+          {!!(request?.endorsedBy && request?.endorsedBy.length) ? (
+            <div className="flex flex-col gap-0.5 col-span-2">
+              <Label>Endorsed By</Label>
+              <div className="flex flex-col gap-0.5">
+                {request.endorsedBy.map(
+                  (
+                    a: {
+                      user: IUser
+                      pass: TPass
+                    },
+                    idx: number
+                  ) => (
+                    <div className="flex gap-1" key={idx}>
+                      <span className="block text-muted-foreground text-sm">
+                        <span
+                          className={cn(
+                            "font-medium capitalize" +
+                              (() => {
+                                switch (a.pass) {
+                                  case "sick_leave":
+                                    return " text-blue-700"
+                                  case "vehicle":
+                                    return " text-orange-600"
+                                  case "itinerary":
+                                    return " text-green-700"
+                                  case "emergency":
+                                    return " text-destructive"
+                                  default:
+                                    return ""
+                                }
+                              })()
+                          )}
+                        >
+                          {a.pass.replace("_", " ")}
+                        </span>{" "}
+                        → {a.user.firstName} {a.user.lastName}
+                      </span>
+                    </div>
+                  )
+                )}
+              </div>
+              <Separator className="col-span-2" />
             </div>
           ) : null}
           {hasPendingApprovers ? (
             <div className="flex flex-col gap-0.5 col-span-2">
               <Label>Pending Approvers</Label>
-              {loading ? (
-                <Skeleton className="h-5 w-full" />
-              ) : (
-                <div className="flex flex-col gap-0.5">
-                  {Object.keys(request?.pendingApprovers).length
-                    ? Object.keys(request?.pendingApprovers).map(
-                        (key: string) => {
-                          if (key === "__typename") return null
-                          if (!request?.pendingApprovers[key]?.length)
-                            return null
-                          return (
+              <div className="flex flex-col gap-0.5">
+                {Object.keys(request?.pendingApprovers).length
+                  ? Object.keys(request?.pendingApprovers).map(
+                      (key: string) => {
+                        if (key === "__typename") return null
+                        if (!request?.pendingApprovers[key]?.length) return null
+                        return (
+                          <span
+                            className="block text-muted-foreground text-sm"
+                            key={key}
+                          >
                             <span
-                              className="block text-muted-foreground text-sm"
-                              key={key}
+                              className={cn(
+                                "font-medium capitalize" +
+                                  (() => {
+                                    switch (key) {
+                                      case "sick_leave":
+                                        return " text-blue-700"
+                                      case "vehicle":
+                                        return " text-orange-600"
+                                      case "itinerary":
+                                        return " text-green-700"
+                                      case "emergency":
+                                        return " text-destructive"
+                                      default:
+                                        return ""
+                                    }
+                                  })()
+                              )}
                             >
-                              <span
-                                className={cn(
-                                  "font-medium capitalize" +
-                                    (() => {
-                                      switch (key) {
-                                        case "sick_leave":
-                                          return " text-blue-700"
-                                        case "vehicle":
-                                          return " text-orange-600"
-                                        case "itinerary":
-                                          return " text-green-700"
-                                        case "emergency":
-                                          return " text-destructive"
-                                        default:
-                                          return ""
-                                      }
-                                    })()
-                                )}
-                              >
-                                {key.replace("_", " ")}
-                              </span>
-                              <span> → </span>
-                              <span>
-                                {request?.pendingApprovers[key]
-                                  ?.map(
-                                    (a: {
-                                      firstName: string
-                                      lastName: string
-                                    }) => `${a.firstName} ${a.lastName}`
-                                  )
-                                  .join(", ")}
-                              </span>
+                              {key.replace("_", " ")}
                             </span>
-                          )
-                        }
-                      )
-                    : null}
-                </div>
-              )}
+                            <span> → </span>
+                            <span>
+                              {request?.pendingApprovers[key]
+                                ?.map(
+                                  (a: {
+                                    firstName: string
+                                    lastName: string
+                                  }) => `${a.firstName} ${a.lastName}`
+                                )
+                                .join(", ")}
+                            </span>
+                          </span>
+                        )
+                      }
+                    )
+                  : null}
+              </div>
+              <Separator className="col-span-2" />
             </div>
           ) : null}
-          <Separator className="col-span-2" />
 
           {request?.expectedDeparture && (
             <div className="flex flex-col gap-0.5">

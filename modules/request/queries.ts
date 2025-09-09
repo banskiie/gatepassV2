@@ -162,6 +162,8 @@ export const FETCH_ALL_REQUESTS = gql`
 
 export const FETCH_REQUEST_TABLE = gql`
   query FetchRequestTable(
+    $userId: ID
+    $type: TableType
     $first: Int
     $after: ID
     $search: String
@@ -169,6 +171,8 @@ export const FETCH_REQUEST_TABLE = gql`
     $sort: Sort
   ) {
     fetchRequestTable(
+      userId: $userId
+      type: $type
       first: $first
       after: $after
       search: $search

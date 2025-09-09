@@ -1,5 +1,5 @@
 import Request from "@/models/Request"
-import { ObjectId } from "mongoose"
+import { ObjectId, Types } from "mongoose"
 import { IRequestInput } from "./interfaces"
 import { endOfDay, parseISO, startOfDay } from "date-fns"
 import User from "@/models/User"
@@ -75,12 +75,16 @@ const fetchAllRequests = async () =>
 
 // Fetch Request Datatable Data
 const fetchRequestTable = async ({
+  userId,
+  type,
   first = 10,
   after,
   search,
   filter,
   sort = { key: "_id", order: "ASC" },
 }: {
+  userId?: string
+  type?: "admin" | "hr" | "monitoring" | "self" | "approver" | "endorser"
   first?: number
   after?: string
   search?: string
@@ -169,6 +173,35 @@ const fetchRequestTable = async ({
           doc[sort.key as keyof typeof doc],
       }
     }
+  }
+
+  // Table Type Filtering
+  switch (type) {
+    case "admin":
+      // Admin can see all requests, no additional filtering needed
+      break
+    case "hr":
+      // HR can see all requests, no additional filtering needed
+      break
+    case "monitoring":
+      // Monitoring can see approved requests from their branch and departed requests from all branches
+      const monitoringBranch = await User.findById(userId, { branch: 1 })
+      matchStage.$or = [
+        {
+          $and: [
+            { "startingBranch._id": monitoringBranch?.branch },
+            { requestStatus: "approved" },
+          ],
+        },
+        { requestStatus: "departed" },
+      ]
+      break
+    case "self":
+      matchStage.$or = [
+        { "createdBy._id": new Types.ObjectId(userId) },
+        { "createdFor._id": new Types.ObjectId(userId) },
+      ]
+      break
   }
 
   // Execute aggregation
@@ -418,7 +451,12 @@ const fetchRequestTable = async ({
 }
 
 // Create Request
-const createRequest = async (input: IRequestInput) => Request.create(input)
+const createRequest = async (input: IRequestInput) =>
+  await Request.create(input).then((doc) =>
+    doc.populate(
+      "createdBy createdFor vehicle startingBranch approvedBy.user endorsedBy.user rejectedBy"
+    )
+  )
 
 // Update Request
 const updateRequest = async (id: ObjectId, input: IRequestInput) => {

@@ -51,33 +51,21 @@ export default function ViewDialog({
         <div className="grid grid-cols-2 gap-2">
           <div className="flex flex-col gap-0.5 col-span-2">
             <Label>Name</Label>
-            {loading ? (
-              <Skeleton className="h-5 w-full" />
-            ) : (
-              <span className="block text-muted-foreground text-sm">
-                {branch?.name}
-              </span>
-            )}
+            <span className="block text-muted-foreground text-sm">
+              {branch?.name}
+            </span>
           </div>
           <div className="flex flex-col gap-0.5 col-span-2">
             <Label>Address</Label>
-            {loading ? (
-              <Skeleton className="h-5 w-full" />
-            ) : (
-              <span className="block text-muted-foreground text-sm">
-                {branch?.address}
-              </span>
-            )}
+            <span className="block text-muted-foreground text-sm">
+              {branch?.address}
+            </span>
           </div>
           <div className="flex flex-col gap-0.5 col-span-2">
             <Label>Status</Label>
-            {loading ? (
-              <Skeleton className="h-5 w-full" />
-            ) : (
-              <span className="block text-muted-foreground text-sm">
-                {branch?.status ? "Active" : "Inactive"}
-              </span>
-            )}
+            <span className="block text-muted-foreground text-sm">
+              {branch?.status ? "Active" : "Inactive"}
+            </span>
           </div>
           {branch?.createdAt && (
             <div className="flex flex-col gap-0.5 col-span-2">

@@ -25,8 +25,19 @@ import {
   DropdownMenuGroup,
   DropdownMenuSeparator,
 } from "@/components/ui/dropdown-menu"
-import { SettingsIcon, ThumbsDown, ThumbsUp } from "lucide-react"
+import {
+  CheckCircle,
+  CheckCircle2,
+  CheckSquare,
+  CheckSquare2Icon,
+  SettingsIcon,
+  ThumbsDown,
+  ThumbsUp,
+} from "lucide-react"
 import { Button } from "@/components/ui/button"
+import { useSession } from "next-auth/react"
+import { IUser } from "@/modules/user/interfaces"
+import ApproveDialog from "./dialogs/approve"
 
 const ActionsColumn = ({
   _id,
@@ -39,12 +50,7 @@ const ActionsColumn = ({
 
   return (
     <div className="flex items-center gap-1">
-      <Button size="icon" variant="ghost">
-        <ThumbsUp />
-      </Button>
-      <Button size="icon" variant="ghost">
-        <ThumbsDown />
-      </Button>
+      <ApproveDialog id={_id} />
       <DropdownMenu modal>
         <DropdownMenuTrigger asChild>
           <Button variant="ghost" size="icon">
@@ -64,7 +70,18 @@ const ActionsColumn = ({
   )
 }
 
+const checkTableType = (user: IUser | undefined) => {
+  if (!user) return "admin"
+  if (user.role === "admin" || user.role === "hr") return "admin"
+  if (user.role === "user") return "self"
+  if (user.role === "monitoring") return "monitoring"
+}
+
 const Page = () => {
+  // Current Session
+  const { data: session } = useSession()
+  const user = session?.user as IUser
+  const tableType = checkTableType(user)
   // Page States
   const [currentIndex, setCurrentIndex] = useState<number>(0)
   const [maxIndex, setMaxIndex] = useState<number>(0)
@@ -83,6 +100,8 @@ const Page = () => {
     fetchMore,
     refetch,
   } = useFetchRequestTable({
+    userId: user?._id.toString(),
+    type: tableType,
     first: rows * (currentIndex + 1),
     search: searchKeyword,
     filter: filterState,
@@ -269,11 +288,21 @@ const Page = () => {
           />
         ),
         cell: ({ row }) => {
-          const type = row.original.gatepassType
+          const { gatepassType, approvedBy } = row.original
           return (
             <div className="flex flex-col gap-0.5">
-              {type.map((t: string) => (
-                <TypeBadge key={t} type={t} />
+              {gatepassType.map((t: string) => (
+                <div key={t} className="flex items-center gap-1">
+                  {approvedBy.find(
+                    (a: { pass: string; user: IUser }) => a.pass === t
+                  ) ? (
+                    <CheckSquare
+                      className="size-3.5 text-green-800"
+                      strokeWidth={3}
+                    />
+                  ) : null}
+                  <TypeBadge type={t} />
+                </div>
               ))}
             </div>
           )

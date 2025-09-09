@@ -18,13 +18,17 @@ export const useFetchAllRequests = () =>
     fetchPolicy: "network-only",
   })
 export const useFetchRequestTable = ({
+  userId,
+  type,
   first,
   after,
   search,
   filter,
   sort,
 }: {
-  first: number
+  userId?: string
+  type?: "admin" | "hr" | "monitoring" | "self" | "approver" | "endorser"
+  first?: number
   after?: string
   search?: string
   filter?: any[]
@@ -32,6 +36,8 @@ export const useFetchRequestTable = ({
 }) =>
   useQuery<any>(FETCH_REQUEST_TABLE, {
     variables: {
+      userId,
+      type,
       first,
       after,
       search,
