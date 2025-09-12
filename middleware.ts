@@ -7,7 +7,7 @@ import { TRole } from "./modules/shared/interfaces"
 const routePermissions = [
   {
     path: "/dashboard",
-    allowedRoles: ["*"],
+    allowedRoles: ["admin", "hr"],
   },
   {
     path: "/request",
@@ -29,21 +29,22 @@ const routePermissions = [
     path: "/department",
     allowedRoles: ["admin", "hr"],
   },
-  {
-    path: "/history",
-    allowedRoles: ["*"],
-  },
+
   {
     path: "/approval",
-    allowedRoles: ["admin", "hr", "user"],
+    allowedRoles: ["user"],
   },
   {
     path: "/endorsement",
-    allowedRoles: ["admin", "hr", "user"],
+    allowedRoles: ["user"],
+  },
+  {
+    path: "/history",
+    allowedRoles: ["user", "monitoring"],
   },
   {
     path: "/log",
-    allowedRoles: ["admin", "hr"],
+    allowedRoles: ["admin"],
   },
 ]
 
@@ -64,7 +65,9 @@ export default withAuth(
 
     // Redirect authenticated users from `/` to `/dashboard`
     if (pathname === "/" && TOKEN) {
-      return NextResponse.redirect(new URL("/dashboard", req.url))
+      if (ROLE === "user" || ROLE === "monitoring")
+        return NextResponse.redirect(new URL("/request", req.url))
+      else return NextResponse.redirect(new URL("/dashboard", req.url))
     }
 
     // Block unauthenticated users from accessing protected routes

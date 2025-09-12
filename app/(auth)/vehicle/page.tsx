@@ -27,14 +27,14 @@ import { SettingsIcon } from "lucide-react"
 import { Button } from "@/components/ui/button"
 
 const ActionsColumn = ({
-  _id,
+  data,
   refreshTable,
 }: {
-  _id?: string
+  data?: any
   refreshTable: () => void
 }) => {
-  if (!_id) return
-
+  const vehicle = data as IVehicle
+  const _id = vehicle?._id.toString()
   return (
     <DropdownMenu modal>
       <DropdownMenuTrigger asChild>
@@ -50,6 +50,7 @@ const ActionsColumn = ({
           <DialogForm id={_id} refetch={refreshTable} />
         </DropdownMenuGroup>
         <DropdownMenuSeparator />
+        <DropdownMenuSeparator />
         <DropdownMenuGroup>
           <StatusDialog id={_id} refetch={refreshTable} />
         </DropdownMenuGroup>
@@ -57,7 +58,6 @@ const ActionsColumn = ({
     </DropdownMenu>
   )
 }
-
 const Page = () => {
   // Page States
   const [currentIndex, setCurrentIndex] = useState<number>(0)

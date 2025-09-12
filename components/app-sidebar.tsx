@@ -3,6 +3,7 @@ import {
   Archive,
   Car,
   Clock,
+  Dot,
   Home,
   IdCard,
   MailCheck,
@@ -28,6 +29,11 @@ import { useSession } from "next-auth/react"
 import Image from "next/image"
 import ClockComponent from "./clock"
 import { Avatar, AvatarFallback } from "./ui/avatar"
+import { IUser } from "@/modules/user/interfaces"
+import { useFetchPendingCountByUser } from "@/modules/request/hooks"
+import { Badge } from "./ui/badge"
+import { Fragment, useEffect } from "react"
+import { useSSE } from "@/components/layouts/sse"
 
 // Menu items.
 const menuItems = [
@@ -35,7 +41,7 @@ const menuItems = [
     title: "Dashboard",
     url: "/dashboard",
     icon: Home,
-    allowedRoles: ["*"],
+    allowedRoles: ["admin", "hr"],
   },
   {
     title: "Requests",
@@ -67,29 +73,30 @@ const menuItems = [
     icon: Sheet,
     allowedRoles: ["admin", "hr"],
   },
-  {
-    title: "History",
-    url: "/history",
-    icon: Archive,
-    allowedRoles: ["*"],
-  },
+
   {
     title: "Approvals",
     url: "/approval",
     icon: MailCheck,
-    allowedRoles: ["admin", "hr", "user"],
+    allowedRoles: ["user"],
   },
   {
     title: "Endorsements",
     url: "/endorsement",
     icon: MailWarning,
-    allowedRoles: ["admin", "hr", "user"],
+    allowedRoles: ["user"],
+  },
+  {
+    title: "History",
+    url: "/history",
+    icon: Archive,
+    allowedRoles: ["user", "monitoring"],
   },
   {
     title: "Log",
     url: "/logs",
     icon: Clock,
-    allowedRoles: ["admin", "hr"],
+    allowedRoles: ["admin"],
   },
 ]
 
@@ -118,6 +125,17 @@ function ProfileCard() {
 
 export function AppSidebar() {
   const session: any = useSession()
+  const { eventData, clearEventData } = useSSE()
+  const { refetch, data } = useFetchPendingCountByUser(session?.data?.user?._id)
+  const count = data?.fetchPendingCountByUser
+
+  useEffect(() => {
+    if (eventData) {
+      const { type, payload } = eventData
+      if (type === "REQUEST_UPDATE" && payload.refetch) refetch()
+      clearEventData()
+    }
+  }, [clearEventData, eventData, refetch])
 
   return (
     <Sidebar>
@@ -148,16 +166,44 @@ export function AppSidebar() {
           <SidebarGroupContent>
             <SidebarMenu>
               {menuItems.map((item) => {
+                const user = session?.data?.user as IUser
                 const isAllowed =
                   item.allowedRoles.includes(session?.data?.user?.role) ||
                   item.allowedRoles.includes("*")
+                const showApprovals =
+                  user?.approverType.includes("vehicle") ||
+                  user?.approverType.includes("emergency") ||
+                  user?.approverType.includes("sick_leave") ||
+                  user?.approverSubordinates?.length ||
+                  user?.approverVehicles?.length
+                const showEndorsements = user?.endorserSubordinates?.length
                 if (!isAllowed) return null
+                if (item.title === "Approvals" && !showApprovals) return null
+                if (item.title === "Endorsements" && !showEndorsements)
+                  return null
                 return (
                   <SidebarMenuItem key={item.title}>
                     <SidebarMenuButton asChild>
                       <Link href={item.url}>
-                        <item.icon />
-                        <span>{item.title}</span>
+                        <Fragment>
+                          <item.icon />
+                          <span>
+                            {item?.title == "Requests" && user?.role == "user"
+                              ? "My Requests"
+                              : item?.title}
+                          </span>
+                        </Fragment>
+                        {item?.title == "Approvals" && count?.approvals ? (
+                          <Badge className="scale-80 bg-green-800 py-1">
+                            {count?.approvals}
+                          </Badge>
+                        ) : null}
+                        {item?.title == "Endorsements" &&
+                        count?.endorsements ? (
+                          <Badge className="scale-80 bg-cyan-600 py-1">
+                            {count?.endorsements}
+                          </Badge>
+                        ) : null}
                       </Link>
                     </SidebarMenuButton>
                   </SidebarMenuItem>

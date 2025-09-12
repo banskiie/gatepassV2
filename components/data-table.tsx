@@ -17,13 +17,7 @@ import {
   TableRow,
 } from "@/components/ui/table"
 import { Input } from "@/components/ui/input"
-import {
-  ChevronLeft,
-  ChevronRight,
-  Eraser,
-  SettingsIcon,
-  XIcon,
-} from "lucide-react"
+import { ChevronLeft, ChevronRight, Eraser, XIcon } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import {
   Select,
@@ -90,7 +84,7 @@ export const DataTable = <TData, TValue>({
   actionButtons: addButton,
   batchMenu,
   rowViewDialog,
-  actions
+  actions,
 }: DataTableProps<TData, TValue>) => {
   const [dataStore, setDataStore] = useState<TData[]>([])
   const [pagination, setPagination] = useState({
@@ -169,10 +163,11 @@ export const DataTable = <TData, TValue>({
       <div className="w-full flex justify-between">
         <div className="flex">
           <Input
-            className={`bg-white ${searchTerm
-              ? "w-[12.75rem] rounded-tr-none rounded-br-none"
-              : "w-60"
-              }`}
+            className={`bg-white ${
+              searchTerm
+                ? "w-[12.75rem] rounded-tr-none rounded-br-none"
+                : "w-60"
+            }`}
             placeholder="Search (Press Enter)"
             value={searchTerm}
             onChange={(e) => {
@@ -300,7 +295,7 @@ export const DataTable = <TData, TValue>({
           </span>
         )}
       </div>
-      <div className="rounded-md border bg-white overflow-y-auto max-h-[calc(100vh-210px)]">
+      <div className="rounded-sm border bg-white overflow-y-auto max-h-[calc(100vh-210px)]">
         <Table>
           <TableHeader>
             {table.getHeaderGroups().map((headerGroup) => (
@@ -317,9 +312,9 @@ export const DataTable = <TData, TValue>({
                       {header.isPlaceholder
                         ? null
                         : flexRender(
-                          header.column.columnDef.header,
-                          header.getContext()
-                        )}
+                            header.column.columnDef.header,
+                            header.getContext()
+                          )}
                     </TableHead>
                   )
                 })}
@@ -338,9 +333,9 @@ export const DataTable = <TData, TValue>({
                       {footer.isPlaceholder
                         ? null
                         : flexRender(
-                          footer.column.columnDef.footer,
-                          footer.getContext()
-                        )}
+                            footer.column.columnDef.footer,
+                            footer.getContext()
+                          )}
                     </TableHead>
                   )
                 })}
@@ -387,14 +382,16 @@ export const DataTable = <TData, TValue>({
                         )}
                       </TableCell>
                     ))}
-                    {actions ? <TableCell className="w-2">
-                      {React.cloneElement(
-                        actions as React.ReactElement<any>,
-                        {
-                          _id: row.original._id,
-                        }
-                      )}
-                    </TableCell> : undefined}
+                    {actions ? (
+                      <TableCell className="w-2">
+                        {React.cloneElement(
+                          actions as React.ReactElement<any>,
+                          {
+                            data: row.original,
+                          }
+                        )}
+                      </TableCell>
+                    ) : undefined}
                   </TableRow>
                 ))
               if (data.length === 0)

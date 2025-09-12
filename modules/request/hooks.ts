@@ -2,8 +2,17 @@ import {
   FETCH_REQUEST,
   FETCH_ALL_REQUESTS,
   FETCH_REQUEST_TABLE,
+  FETCH_PENDING_COUNT_BY_USER,
 } from "./queries"
-import { CREATE_REQUEST, UPDATE_REQUEST } from "./mutations"
+import {
+  APPROVE_REQUEST,
+  CREATE_REQUEST,
+  DEPART_REQUEST,
+  ENDORSE_REQUEST,
+  REJECT_REQUEST,
+  RETURN_REQUEST,
+  UPDATE_REQUEST,
+} from "./mutations"
 import { useQuery, useMutation } from "@apollo/client/react"
 
 // Queries
@@ -27,7 +36,14 @@ export const useFetchRequestTable = ({
   sort,
 }: {
   userId?: string
-  type?: "admin" | "hr" | "monitoring" | "self" | "approver" | "endorser"
+  type?:
+    | "admin"
+    | "hr"
+    | "monitoring"
+    | "self"
+    | "approver"
+    | "endorser"
+    | "history"
   first?: number
   after?: string
   search?: string
@@ -47,6 +63,18 @@ export const useFetchRequestTable = ({
     fetchPolicy: "network-only",
   })
 
+export const useFetchPendingCountByUser = (id?: string) =>
+  useQuery<any>(FETCH_PENDING_COUNT_BY_USER, {
+    variables: { _id: id },
+    skip: !id,
+    fetchPolicy: "network-only",
+  })
+
 // Mutations
 export const useCreateRequest = () => useMutation<any>(CREATE_REQUEST)
 export const useUpdateRequest = () => useMutation<any>(UPDATE_REQUEST)
+export const useApproveRequest = () => useMutation<any>(APPROVE_REQUEST)
+export const useEndorseRequest = () => useMutation<any>(ENDORSE_REQUEST)
+export const useRejectRequest = () => useMutation<any>(REJECT_REQUEST)
+export const useDepartRequest = () => useMutation<any>(DEPART_REQUEST)
+export const useReturnRequest = () => useMutation<any>(RETURN_REQUEST)

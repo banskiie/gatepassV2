@@ -29,14 +29,14 @@ import { SettingsIcon } from "lucide-react"
 import { Button } from "@/components/ui/button"
 
 const ActionsColumn = ({
-  _id,
+  data,
   refreshTable,
 }: {
-  _id?: string
+  data?: any
   refreshTable: () => void
 }) => {
-  if (!_id) return
-
+  const user = data as IUser
+  const _id = user?._id.toString()
   return (
     <DropdownMenu modal>
       <DropdownMenuTrigger asChild>

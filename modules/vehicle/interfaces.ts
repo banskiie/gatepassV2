@@ -5,6 +5,7 @@ import { IUser } from "../user/interfaces"
 import { IPageInfo } from "../shared/interfaces"
 
 export interface IVehicle extends Document {
+  _id: ObjectId
   name: string
   plateNumber: string
   description?: string

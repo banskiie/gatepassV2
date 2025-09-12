@@ -1,4 +1,4 @@
-import { Passes, RequestStatuses } from "@/lib/enums"
+import { Passes } from "@/lib/enums"
 import { z } from "zod"
 
 export const RequestSchema = z

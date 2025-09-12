@@ -1,4 +1,4 @@
-import React, { useState } from "react"
+import { useState, useTransition } from "react"
 import {
   DialogHeader,
   DialogFooter,
@@ -13,28 +13,59 @@ import {
 import { Button } from "@/components/ui/button"
 import { ThumbsUp } from "lucide-react"
 import ViewDialog from "./view"
-import { useFetchRequest } from "@/modules/request/hooks"
+import { useApproveRequest, useFetchRequest } from "@/modules/request/hooks"
 import { Label } from "@/components/ui/label"
 import { IRequest } from "@/modules/request/interfaces"
 import { format } from "date-fns"
 
-export default function ApproveDialog({ id }: { id?: string }) {
+const ApproveDialog = ({
+  id,
+  refetch,
+}: {
+  id?: string
+  refetch?: () => void
+}) => {
   if (!id) return null
   const [open, setOpen] = useState<boolean>(false)
-  const { data, loading } = useFetchRequest(id)
+  const { data, loading } = useFetchRequest(open ? id : undefined)
+  const [isPending, startTransition] = useTransition()
+  const [approve] = useApproveRequest()
   const request = data?.fetchRequest as IRequest
+
+  const onSubmit = () =>
+    startTransition(async () => {
+      try {
+        await approve({ variables: { _id: id } })
+        refetch?.()
+        setOpen(false)
+      } catch (error) {
+        console.error("Failed to approve request:", error)
+      }
+    })
+
   return (
-    <Dialog loading={loading} open={open} onOpenChange={setOpen}>
+    <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>
         <Button size="icon" variant="ghost">
-          <ThumbsUp />
+          <ThumbsUp className="text-green-800" />
         </Button>
       </DialogTrigger>
-      <DialogContent>
+      <DialogContent
+        onOpenAutoFocus={(e) => e.preventDefault()}
+        onInteractOutside={(e) => e.preventDefault()}
+        showCloseButton={false}
+        loading={loading}
+      >
         <DialogHeader>
-          <DialogTitle>Approve Request?</DialogTitle>
+          <DialogTitle className="text-green-800">Approve Request</DialogTitle>
           <DialogDescription>
-            <span className="block">Do you want to approve this request?</span>
+            <span className="block">
+              Do you want to{" "}
+              <span className="font-medium text-green-800 underline">
+                approve
+              </span>{" "}
+              this request?
+            </span>
           </DialogDescription>
         </DialogHeader>
         <div className="flex flex-col gap-1.5 text-sm my-2">
@@ -104,9 +135,17 @@ export default function ApproveDialog({ id }: { id?: string }) {
           <DialogClose asChild>
             <Button variant="outline">Close</Button>
           </DialogClose>
-          <Button>Approve</Button>
+          <Button
+            disabled={isPending}
+            onClick={onSubmit}
+            className="bg-green-800 text-white hover:bg-green-800/90"
+          >
+            Approve
+          </Button>
         </DialogFooter>
       </DialogContent>
     </Dialog>
   )
 }
+
+export default ApproveDialog

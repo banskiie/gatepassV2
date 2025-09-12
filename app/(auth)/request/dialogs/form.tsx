@@ -73,13 +73,13 @@ import {
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog"
 
-function FormWarning({
+const FormWarning = ({
   onSubmit,
   onCancel,
 }: {
   onSubmit: () => void
   onCancel: () => void
-}) {
+}) => {
   const [open, setOpen] = useState<boolean>(false)
   return (
     <AlertDialog open={open} onOpenChange={setOpen}>
@@ -129,11 +129,13 @@ function FormWarning({
   )
 }
 
-function FormDialog({ id, refetch }: { id?: string; refetch?: () => void }) {
+const FormDialog = ({ id, refetch }: { id?: string; refetch?: () => void }) => {
   const { data: session, status }: any = useSession()
   const [open, setOpen] = useState<boolean>(false)
   const [isPending, startTransition] = useTransition()
-  const { data, loading: requestLoading } = useFetchRequest(id || undefined)
+  const { data, loading: requestLoading } = useFetchRequest(
+    open ? id : undefined
+  )
   // Mutations
   const [create] = useCreateRequest()
   const [update] = useUpdateRequest()
@@ -208,12 +210,6 @@ function FormDialog({ id, refetch }: { id?: string; refetch?: () => void }) {
     name: "items",
   })
 
-  useEffect(() => {
-    if (form.formState.errors) {
-      console.log("Form errors:", form.formState.errors)
-    }
-  }, [form.formState.errors])
-
   // Form Settings
   const isImportantLeave =
     form.watch("gatepassType")?.includes("sick_leave") ||
@@ -242,7 +238,6 @@ function FormDialog({ id, refetch }: { id?: string; refetch?: () => void }) {
     startTransition(async () => {
       try {
         const { hasVehicle, hasItems, ...modifiedPayload } = payload
-        console.log(payload)
         const res = id
           ? await update({
               variables: { input: { _id: id, ...modifiedPayload } },
@@ -406,120 +401,111 @@ function FormDialog({ id, refetch }: { id?: string; refetch?: () => void }) {
                       )}
                     />
                   )}
-                  {canCreateGuest ? (
-                    <>
-                      <FormField
-                        control={form.control}
-                        name="isGuest"
-                        render={({ field }) => (
-                          <FormItem className="col-span-2">
-                            <FormControl>
-                              <div className="grid grid-cols-2 py-2 gap-3">
-                                <div className="flex items-center gap-2.5">
-                                  <Checkbox
-                                    checked={field.value}
-                                    onCheckedChange={(checked: boolean) => {
-                                      field.onChange(checked)
-                                      form.setValue("guestName", "")
-                                      form.setValue("createdFor", "")
-                                    }}
-                                  />
-                                  <div className="flex flex-col">
-                                    <FormLabel className="text-amber-600">
-                                      Guest
-                                    </FormLabel>
-                                    <span className="text-muted-foreground text-xs">
-                                      This user has no account.
-                                    </span>
-                                  </div>
-                                </div>
-                                <div className="flex items-center gap-2.5">
-                                  <Checkbox
-                                    checked={(
-                                      form.watch("gatepassType") || []
-                                    ).includes("emergency")}
-                                    onCheckedChange={(checked: boolean) => {
-                                      if (checked) {
-                                        form.setValue("gatepassType", [
-                                          "emergency",
-                                        ])
-                                      } else {
-                                        form.setValue("gatepassType", [
-                                          "itinerary",
-                                        ])
-                                      }
-                                    }}
-                                  />
-                                  <div className="flex flex-col">
-                                    <FormLabel>Undertime Leave</FormLabel>
-                                    <span className="text-muted-foreground text-xs">
-                                      For personal matters.
-                                    </span>
-                                  </div>
-                                </div>
-                                <div className="flex items-center gap-2.5">
-                                  <Checkbox
-                                    checked={(
-                                      form.watch("gatepassType") || []
-                                    ).includes("sick_leave")}
-                                    onCheckedChange={(checked: boolean) => {
-                                      const carryOverValues = {
-                                        createdFor:
-                                          form.getValues("createdFor"),
-                                        isGuest: form.getValues("isGuest"),
-                                        guestName: form.getValues("guestName"),
-                                        startingBranch:
-                                          form.getValues("startingBranch"),
-                                        expectedDeparture:
-                                          form.getValues("expectedDeparture"),
-                                        purposes: [
-                                          form.getValues("purposes")[0],
-                                        ],
-                                      }
-                                      // Carry over values when switching to sick leave
-                                      if (checked) {
-                                        form.reset({
-                                          ...form.formState.defaultValues,
-                                          ...carryOverValues,
-                                          gatepassType: ["sick_leave"],
-                                        })
-                                      } else {
-                                        form.setValue("gatepassType", [
-                                          "itinerary",
-                                        ])
-                                      }
-                                    }}
-                                  />
-                                  <div className="flex flex-col">
-                                    <FormLabel>Sick Leave</FormLabel>
-                                    <span className="text-muted-foreground text-xs">
-                                      For medical reasons.
-                                    </span>
-                                  </div>
-                                </div>
-                                <div className="flex items-center gap-2.5">
-                                  <Checkbox
-                                    checked={form.watch("isBusinessTrip")}
-                                    onCheckedChange={(checked: boolean) => {
-                                      form.setValue("isBusinessTrip", checked)
-                                    }}
-                                    disabled={isImportantLeave}
-                                  />
-                                  <div className="flex flex-col">
-                                    <FormLabel>Business Trip</FormLabel>
-                                    <span className="text-muted-foreground text-xs">
-                                      For work-related travel.
-                                    </span>
-                                  </div>
+
+                  <FormField
+                    control={form.control}
+                    name="isGuest"
+                    render={({ field }) => (
+                      <FormItem className="col-span-2">
+                        <FormControl>
+                          <div className="grid grid-cols-2 py-2 gap-3">
+                            {canCreateGuest ? (
+                              <div className="flex items-center gap-2.5">
+                                <Checkbox
+                                  checked={field.value}
+                                  onCheckedChange={(checked: boolean) => {
+                                    field.onChange(checked)
+                                    form.setValue("guestName", "")
+                                    form.setValue("createdFor", "")
+                                  }}
+                                />
+                                <div className="flex flex-col">
+                                  <FormLabel className="text-amber-600">
+                                    Guest
+                                  </FormLabel>
+                                  <span className="text-muted-foreground text-xs">
+                                    This user has no account.
+                                  </span>
                                 </div>
                               </div>
-                            </FormControl>
-                            <FormMessage />
-                          </FormItem>
-                        )}
-                      />
-                    </>
-                  ) : null}
+                            ) : null}
+                            <div className="flex items-center gap-2.5">
+                              <Checkbox
+                                checked={(
+                                  form.watch("gatepassType") || []
+                                ).includes("emergency")}
+                                onCheckedChange={(checked: boolean) => {
+                                  if (checked) {
+                                    form.setValue("gatepassType", ["emergency"])
+                                  } else {
+                                    form.setValue("gatepassType", ["itinerary"])
+                                  }
+                                }}
+                              />
+                              <div className="flex flex-col">
+                                <FormLabel>Undertime Leave</FormLabel>
+                                <span className="text-muted-foreground text-xs">
+                                  For personal matters.
+                                </span>
+                              </div>
+                            </div>
+                            <div className="flex items-center gap-2.5">
+                              <Checkbox
+                                checked={(
+                                  form.watch("gatepassType") || []
+                                ).includes("sick_leave")}
+                                onCheckedChange={(checked: boolean) => {
+                                  const carryOverValues = {
+                                    createdFor: form.getValues("createdFor"),
+                                    isGuest: form.getValues("isGuest"),
+                                    guestName: form.getValues("guestName"),
+                                    startingBranch:
+                                      form.getValues("startingBranch"),
+                                    expectedDeparture:
+                                      form.getValues("expectedDeparture"),
+                                    purposes: [form.getValues("purposes")[0]],
+                                  }
+                                  // Carry over values when switching to sick leave
+                                  if (checked) {
+                                    form.reset({
+                                      ...form.formState.defaultValues,
+                                      ...carryOverValues,
+                                      gatepassType: ["sick_leave"],
+                                    })
+                                  } else {
+                                    form.setValue("gatepassType", ["itinerary"])
+                                  }
+                                }}
+                              />
+                              <div className="flex flex-col">
+                                <FormLabel>Sick Leave</FormLabel>
+                                <span className="text-muted-foreground text-xs">
+                                  For medical reasons.
+                                </span>
+                              </div>
+                            </div>
+                            <div className="flex items-center gap-2.5">
+                              <Checkbox
+                                checked={form.watch("isBusinessTrip")}
+                                onCheckedChange={(checked: boolean) => {
+                                  form.setValue("isBusinessTrip", checked)
+                                }}
+                                disabled={isImportantLeave}
+                              />
+                              <div className="flex flex-col">
+                                <FormLabel>Business Trip</FormLabel>
+                                <span className="text-muted-foreground text-xs">
+                                  For work-related travel.
+                                </span>
+                              </div>
+                            </div>
+                          </div>
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+
                   <FormField
                     control={form.control}
                     name="startingBranch"

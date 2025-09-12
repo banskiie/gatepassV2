@@ -13,11 +13,11 @@ const Rubik = localFont({
   src: "../public/fonts/Rubik.ttf",
 })
 
-export default function RootLayout({
+const RootLayout = ({
   children,
 }: Readonly<{
   children: React.ReactNode
-}>) {
+}>) => {
   return (
     <html lang="en">
       <body className={cn(Rubik.className, `antialiased`)}>
@@ -26,3 +26,5 @@ export default function RootLayout({
     </html>
   )
 }
+
+export default RootLayout

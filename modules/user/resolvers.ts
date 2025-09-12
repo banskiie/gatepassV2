@@ -5,7 +5,7 @@ import { events } from "@/lib/events"
 
 const userResolvers = {
   Query: {
-    fetchUser: async (_: any, { _id }: { _id: ObjectId }, ctx: IContext) => {
+    fetchUser: async (_: any, { _id }: { _id: string }, ctx: IContext) => {
       if (!ctx?.session) throw new Error("Unauthenticated")
       try {
         const user = await userService.fetchUserById(_id)

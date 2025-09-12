@@ -2,6 +2,7 @@ import { Document, ObjectId } from "mongoose"
 import { IPageInfo } from "../shared/interfaces"
 
 export interface IDepartment extends Document {
+  _id: ObjectId
   name: string
   status: boolean
 }

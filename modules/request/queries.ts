@@ -87,6 +87,28 @@ export const FETCH_REQUEST = gql`
           lastName
         }
       }
+      pendingEndorsers {
+        itinerary {
+          _id
+          firstName
+          lastName
+        }
+        vehicle {
+          _id
+          firstName
+          lastName
+        }
+        sick_leave {
+          _id
+          firstName
+          lastName
+        }
+        emergency {
+          _id
+          firstName
+          lastName
+        }
+      }
     }
   }
 `
@@ -234,6 +256,15 @@ export const FETCH_REQUEST_TABLE = gql`
         hasNextPage
         endCursor
       }
+    }
+  }
+`
+
+export const FETCH_PENDING_COUNT_BY_USER = gql`
+  query FetchPendingCountByUser($_id: ID!) {
+    fetchPendingCountByUser(_id: $_id) {
+      approvals
+      endorsements
     }
   }
 `

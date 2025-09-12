@@ -6,7 +6,7 @@ import { endOfDay, parseISO, startOfDay } from "date-fns"
 import Vehicle from "@/models/Vehicle"
 
 // Fetch User By ID
-const fetchUserById = async (id: ObjectId) => {
+const fetchUserById = async (id: string) => {
   const user = await User.findOne({ _id: id }).populate(
     "branch department approvers endorsers"
   )

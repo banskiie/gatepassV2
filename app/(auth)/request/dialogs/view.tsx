@@ -8,12 +8,11 @@ import {
   DialogClose,
 } from "@/components/ui/dialog"
 import { DropdownMenuItem } from "@/components/ui/dropdown-menu"
-import React from "react"
+import React, { useState } from "react"
 import { Button } from "@/components/ui/button"
 import { Label } from "@/components/ui/label"
 import { useFetchRequest } from "@/modules/request/hooks"
 import { formatDate } from "date-fns"
-import { Skeleton } from "@/components/ui/skeleton"
 import StatusBadge from "@/components/status-badge"
 import TypeBadge from "@/components/type-badge"
 import { Separator } from "@/components/ui/separator"
@@ -22,7 +21,7 @@ import { IUser } from "@/modules/user/interfaces"
 import { cn } from "@/lib/utils"
 import Link from "next/link"
 
-export default function ViewDialog({
+const ViewDialog = ({
   id,
   open,
   setOpen,
@@ -34,20 +33,29 @@ export default function ViewDialog({
   setOpen?: React.Dispatch<React.SetStateAction<boolean>>
   row?: boolean
   insideView?: boolean
-}) {
-  const { data, loading } = useFetchRequest(id)
+}) => {
+  const [viewOpen, setViewOpen] = useState<boolean>(false)
+  const { data, loading } = useFetchRequest(open || viewOpen ? id : undefined)
   const request = data?.fetchRequest
   const hasPendingApprovers =
     request?.pendingApprovers &&
     Object.keys(request?.pendingApprovers).some(
       (key) => key !== "__typename" && request?.pendingApprovers[key]?.length
     )
+  const hasPendingEndorsers =
+    request?.pendingEndorsers &&
+    Object.keys(request?.pendingEndorsers).some(
+      (key) => key !== "__typename" && request?.pendingEndorsers[key]?.length
+    )
 
   return (
-    <Dialog modal open={open} onOpenChange={setOpen}>
+    <Dialog modal open={open || viewOpen} onOpenChange={setOpen || setViewOpen}>
       {row ? null : insideView ? (
         <DialogTrigger asChild>
-          <Link className="text-green-800 hover:underline font-medium" href="#">
+          <Link
+            className="text-green-800 hover:underline font-medium w-fit"
+            href="#"
+          >
             View more details here
           </Link>
         </DialogTrigger>
@@ -220,61 +228,133 @@ export default function ViewDialog({
               <Separator className="col-span-2" />
             </div>
           ) : null}
-          {hasPendingApprovers ? (
-            <div className="flex flex-col gap-0.5 col-span-2">
-              <Label>Pending Approvers</Label>
+          {!!request?.rejectedBy ? (
+            <>
               <div className="flex flex-col gap-0.5">
-                {Object.keys(request?.pendingApprovers).length
-                  ? Object.keys(request?.pendingApprovers).map(
-                      (key: string) => {
-                        if (key === "__typename") return null
-                        if (!request?.pendingApprovers[key]?.length) return null
-                        return (
-                          <span
-                            className="block text-muted-foreground text-sm"
-                            key={key}
-                          >
-                            <span
-                              className={cn(
-                                "font-medium capitalize" +
-                                  (() => {
-                                    switch (key) {
-                                      case "sick_leave":
-                                        return " text-blue-700"
-                                      case "vehicle":
-                                        return " text-orange-600"
-                                      case "itinerary":
-                                        return " text-green-700"
-                                      case "emergency":
-                                        return " text-destructive"
-                                      default:
-                                        return ""
-                                    }
-                                  })()
-                              )}
-                            >
-                              {key.replace("_", " ")}
-                            </span>
-                            <span> → </span>
-                            <span>
-                              {request?.pendingApprovers[key]
-                                ?.map(
-                                  (a: {
-                                    firstName: string
-                                    lastName: string
-                                  }) => `${a.firstName} ${a.lastName}`
-                                )
-                                .join(", ")}
-                            </span>
-                          </span>
-                        )
-                      }
-                    )
-                  : null}
+                <Label>Rejected By</Label>
+                <span className="block text-muted-foreground text-sm">
+                  {request?.rejectedBy.firstName} {request?.rejectedBy.lastName}
+                </span>
               </div>
               <Separator className="col-span-2" />
-            </div>
-          ) : null}
+            </>
+          ) : (
+            <>
+              {" "}
+              {hasPendingEndorsers ? (
+                <div className="flex flex-col gap-0.5 col-span-2">
+                  <Label>Pending Endorsers</Label>
+                  <div className="flex flex-col gap-0.5">
+                    {Object.keys(request?.pendingEndorsers).length
+                      ? Object.keys(request?.pendingEndorsers).map(
+                          (key: string) => {
+                            if (key === "__typename") return null
+                            if (!request?.pendingEndorsers[key]?.length)
+                              return null
+                            return (
+                              <span
+                                className="block text-muted-foreground text-sm"
+                                key={key}
+                              >
+                                <span
+                                  className={cn(
+                                    "font-medium capitalize" +
+                                      (() => {
+                                        switch (key) {
+                                          case "sick_leave":
+                                            return " text-blue-700"
+                                          case "vehicle":
+                                            return " text-orange-600"
+                                          case "itinerary":
+                                            return " text-green-700"
+                                          case "emergency":
+                                            return " text-destructive"
+                                          default:
+                                            return ""
+                                        }
+                                      })()
+                                  )}
+                                >
+                                  {key.replace("_", " ")}
+                                </span>
+                                <span> → </span>
+                                <span>
+                                  {request?.pendingEndorsers[key]
+                                    ?.map(
+                                      (a: {
+                                        firstName: string
+                                        lastName: string
+                                      }) => `${a.firstName} ${a.lastName}`
+                                    )
+                                    .join(", ")}
+                                </span>
+                              </span>
+                            )
+                          }
+                        )
+                      : null}
+                  </div>
+                  <Separator className="col-span-2" />
+                </div>
+              ) : null}
+              {hasPendingApprovers ? (
+                <div className="flex flex-col gap-0.5 col-span-2">
+                  <Label>Pending Approvers</Label>
+                  <div className="flex flex-col gap-0.5">
+                    {Object.keys(request?.pendingApprovers).length
+                      ? Object.keys(request?.pendingApprovers).map(
+                          (key: string) => {
+                            if (key === "__typename") return null
+                            if (!request?.pendingApprovers[key]?.length)
+                              return null
+                            return (
+                              <span
+                                className="block text-muted-foreground text-sm"
+                                key={key}
+                              >
+                                <span
+                                  className={cn(
+                                    "font-medium capitalize" +
+                                      (() => {
+                                        switch (key) {
+                                          case "sick_leave":
+                                            return " text-blue-700"
+                                          case "vehicle":
+                                            return " text-orange-600"
+                                          case "itinerary":
+                                            return " text-green-700"
+                                          case "emergency":
+                                            return " text-destructive"
+                                          default:
+                                            return ""
+                                        }
+                                      })()
+                                  )}
+                                >
+                                  {key.replace("_", " ")}
+                                </span>
+                                <span> → </span>
+                                <span>
+                                  {request?.pendingApprovers[key]
+                                    ?.map(
+                                      (a: {
+                                        firstName: string
+                                        lastName: string
+                                      }) => `${a.firstName} ${a.lastName}`
+                                    )
+                                    .join(", ")}
+                                </span>
+                              </span>
+                            )
+                          }
+                        )
+                      : null}
+                  </div>
+                  <Separator className="col-span-2" />
+                </div>
+              ) : null}
+            </>
+          )}
 
           {request?.expectedDeparture && (
             <div className="flex flex-col gap-0.5">
@@ -334,3 +414,5 @@ export default function ViewDialog({
     </Dialog>
   )
 }
+
+export default ViewDialog

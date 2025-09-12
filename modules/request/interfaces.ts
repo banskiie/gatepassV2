@@ -58,6 +58,7 @@ export interface IRequest extends Document {
   endorsedBy: IChecker[]
   rejectedBy: IUser
   pendingApprovers?: IUser[]
+  pendingEndorsers?: IUser[]
   requestStatus: TRequestStatus
 }
 

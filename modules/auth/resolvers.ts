@@ -24,7 +24,7 @@ const authResolvers = {
     },
     changePassword: async (
       _: any,
-      { _id, newPassword }: { _id: ObjectId; newPassword: string },
+      { _id, newPassword }: { _id: string; newPassword: string },
       ctx: IContext
     ) => {
       if (!ctx?.session) throw new Error("Unauthenticated")

@@ -13,7 +13,6 @@ import { Button } from "@/components/ui/button"
 import { Label } from "@/components/ui/label"
 import { useFetchVehicle } from "@/modules/vehicle/hooks"
 import { formatDate } from "date-fns"
-import { Skeleton } from "@/components/ui/skeleton"
 import { IUser } from "@/modules/user/interfaces"
 
 export default function ViewDialog({

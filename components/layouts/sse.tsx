@@ -6,6 +6,7 @@ import {
   useEffect,
   useState,
   ReactNode,
+  useRef,
 } from "react"
 import { toast } from "sonner"
 
@@ -25,6 +26,7 @@ const SSEContext = createContext<SSEContextType>({
 })
 
 export function SSEProvider({ children }: { children: ReactNode }) {
+  const tone = useRef<HTMLAudioElement | null>(null)
   const [eventData, setEventData] = useState<SSEEvent>()
   const { data: session }: any = useSession()
   const user = session?.user
@@ -43,8 +45,14 @@ export function SSEProvider({ children }: { children: ReactNode }) {
           if (
             data?.payload?.roles.includes(user?.role) ||
             data?.payload?.receivers.includes(user?._id)
-          )
+          ) {
             toast.info(data?.payload?.message)
+            if (tone.current) {
+              tone.current
+                .play()
+                .catch((err) => console.error("Audio error:", err))
+            }
+          }
 
           setEventData(data)
         } catch (err) {
@@ -71,6 +79,7 @@ export function SSEProvider({ children }: { children: ReactNode }) {
     <SSEContext.Provider
       value={{ eventData, clearEventData: () => setEventData(undefined) }}
     >
+      <audio ref={tone} src={"/audio/tone.wav"} />
       {children}
     </SSEContext.Provider>
   )

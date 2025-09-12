@@ -24,7 +24,6 @@ import {
   DialogFooter,
 } from "./ui/dialog"
 import { useSession } from "next-auth/react"
-import { Label } from "./ui/label"
 import { useChangePassword } from "@/modules/auth/hooks"
 import { ChangePasswordSchema } from "@/modules/auth/validation"
 import z from "zod"
@@ -39,102 +38,9 @@ import {
   FormMessage,
 } from "./ui/form"
 import { Input } from "./ui/input"
-import { IUser } from "@/modules/user/interfaces"
 import { ObjectId } from "mongoose"
 import { toast } from "sonner"
 import ViewDialog from "@/app/(auth)/user/dialogs/view"
-
-function MyProfile({ user }: { user: IUser }) {
-  return (
-    <Dialog>
-      <DialogTrigger asChild>
-        <DropdownMenuItem
-          onSelect={(e) => e.preventDefault()}
-          className="w-full"
-        >
-          My Profile
-        </DropdownMenuItem>
-      </DialogTrigger>
-      <DialogContent
-        onOpenAutoFocus={(e) => e.preventDefault()}
-        onInteractOutside={(e) => e.preventDefault()}
-        showCloseButton={false}
-      >
-        <DialogHeader>
-          <DialogTitle>My Profile</DialogTitle>
-          <DialogDescription>Current User Information</DialogDescription>
-        </DialogHeader>
-        <div className="grid grid-cols-2 gap-2">
-          <div className="flex flex-col gap-0.5">
-            <Label>Full Name</Label>
-            <span className="block text-muted-foreground text-sm">
-              {user?.firstName} {user?.lastName}
-            </span>
-          </div>
-          <div className="flex flex-col gap-0.5">
-            <Label>Username</Label>
-            <span className="block text-muted-foreground text-sm">
-              {user?.username}
-            </span>
-          </div>
-          <div className="flex flex-col gap-0.5">
-            <Label>Email</Label>
-            <span className="block text-muted-foreground text-sm">
-              {user?.email}
-            </span>
-          </div>
-          <div className="flex flex-col gap-0.5">
-            <Label>Role</Label>
-            <span className="block text-muted-foreground text-sm uppercase font-bold">
-              {user?.role}
-            </span>
-          </div>
-          {user?.approverType.length ? (
-            <div className="flex flex-col gap-0.5 col-span-2">
-              <Label>Approver Type</Label>
-              <span className="block text-muted-foreground text-sm capitalize">
-                {user?.approverType.join(", ")}
-              </span>
-            </div>
-          ) : null}
-          {user?.endorserType.length ? (
-            <div className="flex flex-col gap-0.5 col-span-2">
-              <Label>Endorser Type</Label>
-              <span className="block text-muted-foreground text-sm capitalize">
-                {user?.endorserType.join(", ")}
-              </span>
-            </div>
-          ) : null}
-          {user?.approvers.length ? (
-            <div className="flex flex-col gap-0.5 col-span-2">
-              <Label>Approvers ({user?.approvers.length})</Label>
-              <span className="block text-muted-foreground text-sm">
-                {user?.approvers
-                  .map((a: any) => `${a.firstName} ${a.lastName}`)
-                  .join(", ")}
-              </span>
-            </div>
-          ) : null}
-          {user?.endorsers.length ? (
-            <div className="flex flex-col gap-0.5 col-span-2">
-              <Label>Endorsers ({user?.endorsers.length})</Label>
-              <span className="block text-muted-foreground text-sm">
-                {user?.endorsers
-                  .map((e: any) => `${e.firstName} ${e.lastName}`)
-                  .join(", ")}
-              </span>
-            </div>
-          ) : null}
-        </div>
-        <DialogFooter>
-          <DialogClose asChild>
-            <Button variant="outline">Close</Button>
-          </DialogClose>
-        </DialogFooter>
-      </DialogContent>
-    </Dialog>
-  )
-}
 
 function ChangePassword({ id }: { id: ObjectId }) {
   const [open, setOpen] = useState(false)

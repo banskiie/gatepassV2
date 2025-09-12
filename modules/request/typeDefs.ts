@@ -8,6 +8,7 @@ const requestTypeDefs = gql`
     self
     approver
     endorser
+    history
   }
 
   type Purpose {
@@ -34,6 +35,13 @@ const requestTypeDefs = gql`
     emergency: [User]
   }
 
+  type PendingEndorsers {
+    itinerary: [User]
+    vehicle: [User]
+    sick_leave: [User]
+    emergency: [User]
+  }
+
   type Request {
     _id: ID!
     createdBy: User!
@@ -54,6 +62,7 @@ const requestTypeDefs = gql`
     endorsedBy: [Checker]
     rejectedBy: User
     pendingApprovers: PendingApprovers
+    pendingEndorsers: PendingEndorsers
     requestStatus: RequestStatus!
     createdAt: DateTime
     updatedAt: DateTime
@@ -124,6 +133,11 @@ const requestTypeDefs = gql`
     updatedAt: DateTime
   }
 
+  type PendingCount {
+    approvals: Int
+    endorsements: Int
+  }
+
   type Query {
     fetchRequest(_id: ID!): Request
     fetchRequests: [Request]
@@ -136,11 +150,17 @@ const requestTypeDefs = gql`
       filter: [Filter]
       sort: Sort
     ): RequestConnection
+    fetchPendingCountByUser(_id: ID!): PendingCount
   }
 
   type Mutation {
     createRequest(input: CreateRequestInput!): Response
     updateRequest(input: UpdateRequestInput!): Response
+    approveRequest(_id: ID!): Response
+    endorseRequest(_id: ID!): Response
+    rejectRequest(_id: ID!): Response
+    departRequest(_id: ID!): Response
+    returnRequest(_id: ID!): Response
   }
 `
 

@@ -25,47 +25,112 @@ import {
   DropdownMenuGroup,
   DropdownMenuSeparator,
 } from "@/components/ui/dropdown-menu"
-import {
-  CheckCircle,
-  CheckCircle2,
-  CheckSquare,
-  CheckSquare2Icon,
-  SettingsIcon,
-  ThumbsDown,
-  ThumbsUp,
-} from "lucide-react"
+import { CheckSquare, SettingsIcon } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { useSession } from "next-auth/react"
 import { IUser } from "@/modules/user/interfaces"
 import ApproveDialog from "./dialogs/approve"
+import RejectDialog from "./dialogs/reject"
+import EndorseDialog from "./dialogs/endorse"
+import CheckDialog from "./dialogs/check"
 
 const ActionsColumn = ({
-  _id,
-  refreshTable,
+  data,
+  user,
+  refetch,
 }: {
-  _id?: string
-  refreshTable: () => void
+  data?: any
+  user: IUser | undefined
+  refetch?: () => void
 }) => {
-  if (!_id) return
+  const request = data as IRequest
+  const _id = request?._id.toString()
+
+  const showApprove =
+    !!(
+      user?.role === "admin" ||
+      user?.role === "hr" ||
+      !!(
+        user?.approverSubordinates?.find(
+          (s: IUser) =>
+            s._id === request?.createdBy?._id ||
+            s._id === request?.createdFor?._id
+        ) &&
+        user?.approverType.includes("itinerary") &&
+        request?.approvedBy &&
+        request?.approvedBy.filter((a) => a.pass === "itinerary").length === 0
+      )
+    ) &&
+    !!(
+      request?.requestStatus === "pending" ||
+      request?.requestStatus === "endorsed" ||
+      request?.requestStatus === "rejected"
+    )
+  const showEndorse = !!(
+    user?.role === "user" &&
+    user?.endorserSubordinates?.find(
+      (s: IUser) =>
+        s._id === request?.createdBy?._id || s._id === request?.createdFor?._id
+    ) &&
+    user?.endorserType.includes("itinerary") &&
+    request?.endorsedBy &&
+    request?.endorsedBy.length === 0 &&
+    !!(
+      request?.requestStatus === "pending" ||
+      request?.requestStatus === "rejected"
+    )
+  )
+  const showReject =
+    !!(
+      user?.role === "admin" ||
+      user?.role === "hr" ||
+      user?.approverSubordinates?.find(
+        (s: IUser) =>
+          s._id === request?.createdBy?._id ||
+          s._id === request?.createdFor?._id
+      ) ||
+      user?.endorserSubordinates?.find(
+        (s: IUser) =>
+          s._id === request?.createdBy?._id ||
+          s._id === request?.createdFor?._id
+      )
+    ) &&
+    !!(
+      request?.requestStatus === "pending" ||
+      request?.requestStatus === "endorsed" ||
+      request?.requestStatus === "approved"
+    )
+  const showCheck =
+    user?.role === "monitoring" &&
+    !!(
+      request?.requestStatus === "approved" ||
+      request?.requestStatus === "departed"
+    )
 
   return (
-    <div className="flex items-center gap-1">
-      <ApproveDialog id={_id} />
-      <DropdownMenu modal>
-        <DropdownMenuTrigger asChild>
-          <Button variant="ghost" size="icon">
-            <SettingsIcon />
-          </Button>
-        </DropdownMenuTrigger>
-        <DropdownMenuContent className="max-w-40" side="left" align="start">
-          <DropdownMenuLabel>Actions</DropdownMenuLabel>
-          <DropdownMenuSeparator />
-          <DropdownMenuGroup>
-            <ViewDialog id={_id} />
-            <DialogForm id={_id} refetch={refreshTable} />
-          </DropdownMenuGroup>
-        </DropdownMenuContent>
-      </DropdownMenu>
+    <div className="flex justify-end items-end gap-1">
+      {showApprove ? <ApproveDialog id={_id} refetch={refetch} /> : null}
+      {showEndorse ? <EndorseDialog id={_id} refetch={refetch} /> : null}
+      {showReject ? <RejectDialog id={_id} refetch={refetch} /> : null}
+      {showCheck ? (
+        <CheckDialog id={_id} />
+      ) : (
+        <DropdownMenu modal>
+          <DropdownMenuTrigger asChild>
+            <Button variant="ghost" size="icon">
+              <SettingsIcon />
+            </Button>
+          </DropdownMenuTrigger>
+          <DropdownMenuContent className="max-w-40" side="left" align="start">
+            <DropdownMenuLabel>Actions</DropdownMenuLabel>
+            <DropdownMenuSeparator />
+            <DropdownMenuGroup>
+              <ViewDialog id={_id} />
+              <DialogForm id={_id} refetch={refetch} />
+            </DropdownMenuGroup>
+          </DropdownMenuContent>
+        </DropdownMenu>
+      )}
     </div>
   )
 }
@@ -258,7 +323,7 @@ const Page = () => {
             </div>
           )
         },
-        size: 200,
+        size: 250,
       },
       {
         accessorKey: "gatepassType",
@@ -326,14 +391,13 @@ const Page = () => {
             <div className="text-wrap">
               {row.original.purposes
                 .map(
-                  (p: { destination: string; reason: string }, i: number) =>
-                    p.destination
+                  (p: { destination: string; reason: string }) => p.destination
                 )
                 .join(", ")}
             </div>
           )
         },
-        size: 200,
+        size: 250,
       },
       {
         accessorKey: "expectedDeparture",
@@ -483,9 +547,17 @@ const Page = () => {
         }}
         setRowSelection={setRowSelection}
         rowSelection={rowSelection}
-        actionButtons={<DialogForm refetch={refreshTable} />}
-        rowViewDialog={<ViewDialog row={true} />}
-        actions={<ActionsColumn refreshTable={refreshTable} />}
+        actionButtons={
+          !!(user && user.role === "monitoring") ? null : (
+            <DialogForm refetch={refreshTable} />
+          )
+        }
+        rowViewDialog={
+          !!(user && user.role === "monitoring") ? null : (
+            <ViewDialog row={true} />
+          )
+        }
+        actions={<ActionsColumn user={user} refetch={refreshTable} />}
       />
     </div>
   )

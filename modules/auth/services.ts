@@ -25,7 +25,7 @@ const loginUser = async (username: string, password: string) => {
 }
 
 // Change Password
-const changePassword = async (id: ObjectId, newPassword: string) => {
+const changePassword = async (id: string, newPassword: string) => {
   const user = await userService.fetchUserById(id)
   if (!user) throw new Error("User not found")
   return User.findByIdAndUpdate(

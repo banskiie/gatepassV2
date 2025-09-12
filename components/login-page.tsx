@@ -30,8 +30,6 @@ import {
   AlertDialogCancel,
 } from "@/components/ui/alert-dialog"
 import CryptoJS from "crypto-js"
-import { Separator } from "./ui/separator"
-import FormDialog from "@/app/(auth)/request/dialogs/form"
 
 function ForgotPasswordDialog() {
   return (
@@ -80,7 +78,7 @@ export default function Login() {
           redirect: false,
         })
         if (res?.error) throw new Error(res.error)
-        router.push("/dashboard")
+        router.push("/request")
       } catch (error: any) {
         console.error(error)
         form.setError("username", {
