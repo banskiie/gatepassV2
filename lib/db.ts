@@ -1,4 +1,5 @@
 import mongoose from "mongoose"
+import "@/lib/jobs"
 
 const URI = process.env.MONGO_URI
 

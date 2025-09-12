@@ -1,6 +1,5 @@
 import bcrypt from "bcryptjs"
 import User from "@/models/User"
-import { ObjectId } from "mongoose"
 import userService from "../user/services"
 import Vehicle from "@/models/Vehicle"
 
@@ -16,6 +15,7 @@ const loginUser = async (username: string, password: string) => {
   const approverSubordinates = await User.find({ approvers: user._id })
   const endorserSubordinates = await User.find({ endorsers: user._id })
   const approverVehicles = await Vehicle.find({ approvers: user._id })
+
   return {
     ...authUser,
     approverSubordinates,

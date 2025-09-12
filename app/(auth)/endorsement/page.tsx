@@ -1,5 +1,5 @@
 "use client"
-import { useCallback, useEffect, useMemo, useState } from "react"
+import {  useEffect, useMemo, useState } from "react"
 import { ColumnDef, RowSelectionState } from "@tanstack/react-table"
 
 import { Checkbox } from "@/components/ui/checkbox"
@@ -123,10 +123,6 @@ const Page = () => {
       pageInfo: queryData?.fetchRequestTable.pageInfo,
     }
   }, [queryData])
-
-  const refreshTable = useCallback(() => {
-    refetch()
-  }, [refetch])
 
   useEffect(() => {
     if (eventData) {

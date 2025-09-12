@@ -2,6 +2,7 @@ import { ObjectId } from "mongoose"
 import userService from "./services"
 import { IContext } from "../shared/interfaces"
 import { events } from "@/lib/events"
+import Log from "@/models/Log"
 
 const userResolvers = {
   Query: {
@@ -101,18 +102,14 @@ const userResolvers = {
   Mutation: {
     createUser: async (_: any, { input }: { input: any }, ctx: IContext) => {
       if (!ctx?.session) throw new Error("Unauthenticated")
+      const sessionUser = ctx.session.user
+
       try {
         const user = await userService.createUser(input)
         if (!user) throw new Error("Failed to create user")
-        // Push event
-        events.emit("update", {
-          type: "USER_UPDATE",
-          payload: {
-            refetch: true,
-            message: `${ctx.session.user.firstName} ${ctx.session.user.lastName} created a user: ${user.firstName} ${user.lastName}.`,
-            roles: ["admin", "hr"],
-            receivers: [],
-          },
+        await Log.create({
+          user: sessionUser._id as unknown as ObjectId,
+          action: `User created: ${user.firstName} ${user.lastName}.`,
         })
         return {
           ok: true,
@@ -125,18 +122,14 @@ const userResolvers = {
     },
     updateUser: async (_: any, { input }: { input: any }, ctx: IContext) => {
       if (!ctx?.session) throw new Error("Unauthenticated")
+      const sessionUser = ctx.session.user
+
       try {
         const user = await userService.updateUser(input._id, input)
         if (!user) throw new Error("Failed to update user")
-        // Push event
-        events.emit("update", {
-          type: "USER_UPDATE",
-          payload: {
-            refetch: true,
-            message: `${ctx.session.user.firstName} ${ctx.session.user.lastName} updated a user: ${user.firstName} ${user.lastName}.`,
-            roles: ["admin", "hr"],
-            receivers: [],
-          },
+        await Log.create({
+          user: sessionUser._id as unknown as ObjectId,
+          action: `User updated: ${user.firstName} ${user.lastName}.`,
         })
         return {
           ok: true,
@@ -153,18 +146,14 @@ const userResolvers = {
       ctx: IContext
     ) => {
       if (!ctx?.session) throw new Error("Unauthenticated")
+      const sessionUser = ctx.session.user
+
       try {
         const user = await userService.changeUserStatus(_id, status)
         if (!user) throw new Error("Failed to change user status")
-        // Push event
-        events.emit("update", {
-          type: "USER_UPDATE",
-          payload: {
-            refetch: true,
-            message: `${ctx.session.user.firstName} ${ctx.session.user.lastName} updated a user: ${user.firstName} ${user.lastName}.`,
-            roles: ["admin", "hr"],
-            receivers: [],
-          },
+        await Log.create({
+          user: sessionUser._id as unknown as ObjectId,
+          action: `User status changed to ${status} successfully`,
         })
         return {
           ok: true,

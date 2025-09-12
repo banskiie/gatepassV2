@@ -1,26 +1,25 @@
 import { Document, ObjectId } from "mongoose"
 import { IPageInfo } from "../shared/interfaces"
+import { IUser } from "../user/interfaces"
 
-export interface IBranch extends Document {
+export interface ILog extends Document {
   _id: ObjectId
-  name: string
-  address: string
-  status: boolean
+  user: IUser
+  action: string
 }
 
-export interface IBranchInput extends Request {
+export interface ILogInput extends Request {
   _id?: ObjectId
-  name: string
-  address: string
-  status: boolean
+  user: IUser
+  action: string
 }
 
-export interface IBranchEdge {
-  node: IBranch
+export interface ILogEdge {
+  node: ILog
   cursor: string
 }
 
-export interface IBranchConnection {
-  edges: IBranchEdge[]
+export interface ILogConnection {
+  edges: ILogEdge[]
   pageInfo: IPageInfo
 }

@@ -1,55 +1,33 @@
 import gql from "graphql-tag"
 
-const branchTypeDefs = gql`
-  type Branch {
+const logTypeDefs = gql`
+  type Log {
     _id: ID!
-    name: String
-    address: String
-    status: Boolean
+    user: User!
+    action: String!
     createdAt: DateTime
     updatedAt: DateTime
   }
 
-  type BranchEdge {
-    node: Branch!
+  type LogEdge {
+    node: Log!
     cursor: String!
   }
 
-  type BranchConnection {
-    edges: [BranchEdge]
+  type LogConnection {
+    edges: [LogEdge]
     pageInfo: PageInfo
   }
 
-  input CreateBranchInput {
-    name: String!
-    address: String!
-  }
-
-  input UpdateBranchInput {
-    _id: ID!
-    name: String
-    address: String
-    status: Boolean
-  }
-
   type Query {
-    fetchBranch(_id: ID!): Branch
-    fetchBranches: [Branch]
-    fetchBranchOptions: [Option]
-    fetchBranchTable(
+    fetchLogTable(
       first: Int = 10
       after: ID
       search: String
       filter: [Filter]
       sort: Sort
-    ): BranchConnection
-  }
-
-  type Mutation {
-    createBranch(input: CreateBranchInput!): Response
-    updateBranch(input: UpdateBranchInput!): Response
-    changeBranchStatus(_id: ID!, status: Boolean!): Response
+    ): LogConnection
   }
 `
 
-export default branchTypeDefs
+export default logTypeDefs

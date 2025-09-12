@@ -1,5 +1,5 @@
 "use client"
-import { useCallback, useEffect, useMemo, useState } from "react"
+import { useCallback, useMemo, useState } from "react"
 import { ColumnDef, RowSelectionState } from "@tanstack/react-table"
 
 import { Checkbox } from "@/components/ui/checkbox"
@@ -12,7 +12,6 @@ import { IFilterState, ISortState } from "@/modules/shared/interfaces"
 import { useFetchDepartmentTable } from "@/modules/department/hooks"
 import { IDepartment } from "@/modules/department/interfaces"
 import ViewDialog from "./dialogs/view"
-import { useSSE } from "@/components/layouts/sse"
 import StatusDialog from "./dialogs/status"
 import { cn } from "@/lib/utils"
 import {
@@ -70,7 +69,6 @@ const Page = () => {
     key: "_id",
     order: "DESC",
   })
-  const { eventData, clearEventData } = useSSE()
   const {
     data: queryData,
     loading,
@@ -100,14 +98,6 @@ const Page = () => {
   const refreshTable = useCallback(() => {
     refetch()
   }, [refetch])
-
-  useEffect(() => {
-    if (eventData) {
-      const { type, payload } = eventData
-      if (type === "DEPARTMENT_UPDATE" && payload.refetch) refetch()
-      clearEventData()
-    }
-  }, [clearEventData, eventData, refetch])
 
   const columns: ColumnDef<IDepartment | any>[] = useMemo(
     () => [

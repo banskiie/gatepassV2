@@ -59,6 +59,7 @@ export const useFetchUserTable = ({
       sort,
     },
     fetchPolicy: "network-only",
+    pollInterval: 15000, // Refetch data every 15 seconds
   })
 
 // Mutations

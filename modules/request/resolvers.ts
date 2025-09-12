@@ -7,6 +7,8 @@ import { IVehicle } from "../vehicle/interfaces"
 import userService from "../user/services"
 import User from "@/models/User"
 import { IRequest } from "./interfaces"
+import Log from "@/models/Log"
+import Branch from "@/models/Branch"
 
 const requestResolvers = {
   Query: {
@@ -175,6 +177,17 @@ const requestResolvers = {
         })
         if (!request) throw new Error("Failed to create request")
 
+        await Log.create({
+          user: user._id as unknown as ObjectId,
+          action: `Request created ${
+            isAdmin ? "and approved as admin" : ""
+          }: Gatepass request for ${
+            request.isGuest
+              ? request.guestName
+              : `${request.createdFor?.firstName} ${request.createdFor?.lastName}`
+          }.`,
+        })
+
         events.emit("update", {
           type: "REQUEST_UPDATE",
           payload: {
@@ -226,6 +239,15 @@ const requestResolvers = {
           rejectedBy: !!(isAdmin || isHR) ? oldRequest.rejectedBy : null,
         })
         if (!request) throw new Error("Failed to update request")
+
+        await Log.create({
+          user: user._id as unknown as ObjectId,
+          action: `Request updated: Gatepass request for ${
+            request.isGuest
+              ? request.guestName
+              : `${request.createdFor?.firstName} ${request.createdFor?.lastName}`
+          }.`,
+        })
 
         events.emit("update", {
           type: "REQUEST_UPDATE",
@@ -368,6 +390,15 @@ const requestResolvers = {
         })
         if (!request) throw new Error("Failed to update request")
 
+        await Log.create({
+          user: user._id as unknown as ObjectId,
+          action: `Approved a request from ${
+            request.isGuest
+              ? request.guestName
+              : `${request.createdFor?.firstName} ${request.createdFor?.lastName}`
+          }.`,
+        })
+
         events.emit("update", {
           type: "REQUEST_UPDATE",
           payload: {
@@ -409,6 +440,7 @@ const requestResolvers = {
       ctx: IContext
     ) => {
       if (!ctx?.session) throw new Error("Unauthenticated")
+      const user = ctx.session.user
       try {
         const request = await requestService.updateRequest(_id, {
           requestStatus: "endorsed",
@@ -420,6 +452,15 @@ const requestResolvers = {
           createdBy: request.createdBy._id,
           createdFor: request.createdFor._id,
           vehicle: request?.vehicle,
+        })
+
+        await Log.create({
+          user: user._id as unknown as ObjectId,
+          action: `Endorsed a request from ${
+            request.isGuest
+              ? request.guestName
+              : `${request.createdFor?.firstName} ${request.createdFor?.lastName}`
+          }.`,
         })
 
         events.emit("update", {
@@ -457,6 +498,7 @@ const requestResolvers = {
       ctx: IContext
     ) => {
       if (!ctx?.session) throw new Error("Unauthenticated")
+      const user = ctx.session.user
       try {
         const request = await requestService.updateRequest(_id, {
           approvedBy: [],
@@ -464,6 +506,15 @@ const requestResolvers = {
           rejectedBy: ctx.session.user._id,
         })
         if (!request) throw new Error("Failed to update request")
+
+        await Log.create({
+          user: user._id as unknown as ObjectId,
+          action: `Rejected a request from ${
+            request.isGuest
+              ? request.guestName
+              : `${request.createdFor?.firstName} ${request.createdFor?.lastName}`
+          }.`,
+        })
 
         events.emit("update", {
           type: "REQUEST_UPDATE",
@@ -496,12 +547,23 @@ const requestResolvers = {
       ctx: IContext
     ) => {
       if (!ctx?.session) throw new Error("Unauthenticated")
+      const user = ctx.session.user
       try {
         const request = await requestService.updateRequest(_id, {
           requestStatus: "departed",
           actualDeparture: new Date(),
         })
         if (!request) throw new Error("Failed to update request")
+
+        await Log.create({
+          user: user._id as unknown as ObjectId,
+          action: `Departed a request from ${
+            request.isGuest
+              ? request.guestName
+              : `${request.createdFor?.firstName} ${request.createdFor?.lastName}`
+          } from ${request.startingBranch?.name}.`,
+        })
+
         events.emit("update", {
           type: "REQUEST_UPDATE",
           payload: {
@@ -534,12 +596,22 @@ const requestResolvers = {
       ctx: IContext
     ) => {
       if (!ctx?.session) throw new Error("Unauthenticated")
+      const user: any = ctx.session.user
       try {
         const request = await requestService.updateRequest(_id, {
           requestStatus: "completed",
           actualReturn: new Date(),
         })
         if (!request) throw new Error("Failed to update request")
+
+        await Log.create({
+          user: user._id as unknown as ObjectId,
+          action: `Completed a request from ${
+            request.isGuest
+              ? request.guestName
+              : `${request.createdFor?.firstName} ${request.createdFor?.lastName}`
+          } by ${user?.firstName} ${user?.lastName}.`,
+        })
         events.emit("update", {
           type: "REQUEST_UPDATE",
           payload: {
@@ -548,7 +620,7 @@ const requestResolvers = {
               request.isGuest
                 ? request.guestName
                 : `${request.createdFor?.firstName} ${request.createdFor?.lastName}`
-            } returned to ${ctx?.session?.user?.branch?.name}.`,
+            } returned by ${user?.firstName} ${user?.lastName}.`,
             roles: ["admin", "hr", "monitoring"],
             receivers: [
               request.createdBy?._id,

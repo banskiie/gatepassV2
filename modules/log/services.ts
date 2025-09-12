@@ -1,25 +1,8 @@
-import Branch from "@/models/Branch"
-import { ObjectId } from "mongoose"
-import { IBranchInput } from "./interfaces"
-import { startOfDay, parseISO, endOfDay } from "date-fns"
+import Log from "@/models/Log"
+import { endOfDay, parseISO, startOfDay } from "date-fns"
 
-// Fetch Branch By ID
-const fetchBranchById = async (id: ObjectId) => Branch.findById(id)
-
-// Fetch All Branches
-const fetchAllBranches = async () => await Branch.find()
-
-// Fetch Branch Options
-const fetchBranchOptions = async () => {
-  const branches = await Branch.find({ status: true })
-  return branches.map((branch) => ({
-    label: branch.name,
-    value: branch._id,
-  }))
-}
-
-// Fetch Branch Datatable Data
-const fetchBranchTable = async ({
+// Fetch Log Datatable Data
+const fetchLogTable = async ({
   first = 10,
   after,
   search,
@@ -40,8 +23,20 @@ const fetchBranchTable = async ({
   // Handle Global Search
   if (search)
     matchStage.$or = [
-      { name: { $regex: search, $options: "i" } },
-      { address: { $regex: search, $options: "i" } },
+      { "user.firstName": { $regex: search, $options: "i" } },
+      { "user.lastName": { $regex: search, $options: "i" } },
+      {
+        $expr: {
+          $regexMatch: {
+            input: {
+              $concat: ["$user.firstName", " ", "$user.lastName"],
+            },
+            regex: search,
+            options: "i",
+          },
+        },
+      },
+      { action: { $regex: search, $options: "i" } },
     ]
 
   // Handle column filtering
@@ -49,6 +44,25 @@ const fetchBranchTable = async ({
     matchStage.$and = filter.map(({ key, term, type }) => {
       switch (type) {
         case "TEXT":
+          if (key === "user") {
+            return {
+              $or: [
+                { "user.firstName": { $regex: term, $options: "i" } },
+                { "user.lastName": { $regex: term, $options: "i" } },
+                {
+                  $expr: {
+                    $regexMatch: {
+                      input: {
+                        $concat: ["$user.firstName", " ", "$user.lastName"],
+                      },
+                      regex: term,
+                      options: "i",
+                    },
+                  },
+                },
+              ],
+            }
+          }
           return { [key]: { $regex: term, $options: "i" } }
         case "DATE":
           // Date Range Filtering
@@ -67,7 +81,7 @@ const fetchBranchTable = async ({
 
   // Handle Pagination
   if (after) {
-    const doc = await Branch.findById(after)
+    const doc = await Log.findById(after)
     if (doc && sort.key) {
       // Sort determines the direction of the cursor and the key to use
       matchStage[sort.key] = {
@@ -78,16 +92,29 @@ const fetchBranchTable = async ({
   }
 
   // Execute aggregation
-  const branches = await Branch.aggregate([
+  const logs = await Log.aggregate([
+    {
+      $lookup: {
+        from: "users",
+        localField: "user",
+        foreignField: "_id",
+        as: "user",
+      },
+    },
+    {
+      $unwind: {
+        path: "$user",
+        preserveNullAndEmptyArrays: true,
+      },
+    },
     { $match: matchStage },
     { $sort: { [sort.key]: sort.order == "ASC" ? 1 : -1 } },
     { $limit: first + 1 },
     {
       $project: {
         _id: 1,
-        name: 1,
-        address: 1,
-        status: 1,
+        user: 1,
+        action: 1,
         createdAt: 1,
         updatedAt: 1,
       },
@@ -95,19 +122,31 @@ const fetchBranchTable = async ({
   ])
 
   // Map the results to edges
-  const edges = branches
-    .slice(0, first > 0 ? first : branches.length)
-    .map((branch) => ({
-      node: branch,
-      cursor: branch._id.toString(),
-    }))
+  const edges = logs.slice(0, first > 0 ? first : logs.length).map((log) => ({
+    node: log,
+    cursor: log._id.toString(),
+  }))
 
   // Remove the cursor condition from the match stage to get the actual total count
   const totalStage = { ...matchStage }
   if (totalStage[sort.key]) {
     delete totalStage[sort.key]
   }
-  const total = await Branch.aggregate([
+  const total = await Log.aggregate([
+    {
+      $lookup: {
+        from: "users",
+        localField: "user",
+        foreignField: "_id",
+        as: "user",
+      },
+    },
+    {
+      $unwind: {
+        path: "$user",
+        preserveNullAndEmptyArrays: true,
+      },
+    },
     { $match: totalStage },
     { $count: "count" },
   ])
@@ -117,7 +156,7 @@ const fetchBranchTable = async ({
     edges,
     pageInfo: {
       total: totalCount,
-      hasNextPage: branches.length > first,
+      hasNextPage: logs.length > first,
       endCursor: edges.length
         ? edges[edges.length - 1].node._id.toString()
         : null,
@@ -125,27 +164,8 @@ const fetchBranchTable = async ({
   }
 }
 
-// Create Branch
-const createBranch = async (input: IBranchInput) => Branch.create(input)
-
-// Update Branch
-const updateBranch = async (id: ObjectId, input: IBranchInput) => {
-  return await Branch.findByIdAndUpdate(id, input, { new: true })
+const logService = {
+  fetchLogTable,
 }
 
-// Change Branch Status
-const changeBranchStatus = async (id: ObjectId, status: boolean) => {
-  return await Branch.findByIdAndUpdate(id, { status }, { new: true })
-}
-
-const branchService = {
-  fetchBranchById,
-  fetchAllBranches,
-  fetchBranchTable,
-  fetchBranchOptions,
-  createBranch,
-  updateBranch,
-  changeBranchStatus,
-}
-
-export default branchService
+export default logService

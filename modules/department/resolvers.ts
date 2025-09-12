@@ -1,7 +1,7 @@
 import { ObjectId } from "mongoose"
 import departmentService from "./services"
 import { IContext } from "../shared/interfaces"
-import { events } from "@/lib/events"
+import Log from "@/models/Log"
 
 const departmentResolvers = {
   Query: {
@@ -78,19 +78,15 @@ const departmentResolvers = {
       ctx: IContext
     ) => {
       if (!ctx?.session) throw new Error("Unauthenticated")
+      const user = ctx.session.user
+
       try {
         const department = await departmentService.createDepartment(input)
         if (!department) throw new Error("Failed to create department")
 
-        // Push event
-        events.emit("update", {
-          type: "DEPARTMENT_UPDATE",
-          payload: {
-            refetch: true,
-            message: `${ctx.session.user.firstName} ${ctx.session.user.lastName} created a department: ${department.name}.`,
-            roles: ["admin", "hr"],
-            receivers: [],
-          },
+        await Log.create({
+          user: user._id as unknown as ObjectId,
+          action: `Department created: ${department.name}.`,
         })
 
         return {
@@ -108,6 +104,8 @@ const departmentResolvers = {
       ctx: IContext
     ) => {
       if (!ctx?.session) throw new Error("Unauthenticated")
+      const user = ctx.session.user
+
       try {
         const department = await departmentService.updateDepartment(
           input._id,
@@ -115,14 +113,9 @@ const departmentResolvers = {
         )
         if (!department) throw new Error("Failed to update department")
 
-        events.emit("update", {
-          type: "DEPARTMENT_UPDATE",
-          payload: {
-            refetch: true,
-            message: `${ctx.session.user.firstName} ${ctx.session.user.lastName} updated a department: ${department.name}.`,
-            roles: ["admin", "hr"],
-            receivers: [],
-          },
+        await Log.create({
+          user: user._id as unknown as ObjectId,
+          action: `Department updated: ${department.name}.`,
         })
 
         return {
@@ -147,14 +140,9 @@ const departmentResolvers = {
         )
         if (!department) throw new Error("Failed to change department status")
 
-        events.emit("update", {
-          type: "DEPARTMENT_UPDATE",
-          payload: {
-            refetch: true,
-            message: `${ctx.session.user.firstName} ${ctx.session.user.lastName} updated a department: ${department.name}.`,
-            roles: ["admin", "hr"],
-            receivers: [],
-          },
+        await Log.create({
+          user: ctx.session.user._id as unknown as ObjectId,
+          action: `Department status changed to ${status}: ${department.name}.`,
         })
 
         return {

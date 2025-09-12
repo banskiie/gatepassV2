@@ -3,7 +3,6 @@ import {
   Archive,
   Car,
   Clock,
-  Dot,
   Home,
   IdCard,
   MailCheck,
@@ -94,7 +93,7 @@ const menuItems = [
   },
   {
     title: "Log",
-    url: "/logs",
+    url: "/log",
     icon: Clock,
     allowedRoles: ["admin"],
   },

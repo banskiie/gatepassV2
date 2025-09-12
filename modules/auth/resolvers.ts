@@ -2,6 +2,7 @@ import { ObjectId } from "mongoose"
 import authService from "./services"
 import { IContext } from "../shared/interfaces"
 import { events } from "@/lib/events"
+import Log from "@/models/Log"
 
 const authResolvers = {
   Mutation: {
@@ -12,6 +13,10 @@ const authResolvers = {
       try {
         const user = await authService.loginUser(username, password)
         if (!user) throw new Error("Invalid credentials")
+        await Log.create({
+          user: user._id as unknown as ObjectId,
+          action: "User logged in.",
+        })
         return {
           ok: true,
           message: "Login successful",

@@ -8,8 +8,6 @@ import { TPass } from "../shared/interfaces"
 import userService from "../user/services"
 import { IVehicle } from "../vehicle/interfaces"
 import Vehicle from "@/models/Vehicle"
-import { request } from "http"
-import { match } from "assert"
 
 // Fetch Request By ID
 const fetchRequestById = async (id: ObjectId) => {
@@ -144,7 +142,40 @@ const fetchRequestTable = async ({
     const matchStage: Record<string, any> = {}
 
     // Handle Global Search
-    if (search) matchStage.$or = [{ name: { $regex: search, $options: "i" } }]
+    if (search)
+      matchStage.$or = [
+        { guestName: { $regex: search, $options: "i" } },
+        { "createdFor.firstName": { $regex: search, $options: "i" } },
+        { "createdFor.lastName": { $regex: search, $options: "i" } },
+        {
+          $expr: {
+            $regexMatch: {
+              input: {
+                $concat: ["$createdFor.firstName", " ", "$createdFor.lastName"],
+              },
+              regex: search,
+              options: "i",
+            },
+          },
+        },
+        { "createdBy.firstName": { $regex: search, $options: "i" } },
+        { "createdBy.lastName": { $regex: search, $options: "i" } },
+        {
+          $expr: {
+            $regexMatch: {
+              input: {
+                $concat: ["$createdBy.firstName", " ", "$createdBy.lastName"],
+              },
+              regex: search,
+              options: "i",
+            },
+          },
+        },
+        { "purposes.destination": { $regex: search, $options: "i" } },
+        { "purposes.reason": { $regex: search, $options: "i" } },
+        { gatepassType: { $regex: search, $options: "i" } },
+        { requestStatus: { $regex: search, $options: "i" } },
+      ]
 
     // Handle column filtering
     if (filter && filter.length > 0)

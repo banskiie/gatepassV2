@@ -2,6 +2,7 @@ import { ObjectId } from "mongoose"
 import vehicleService from "./services"
 import { IContext } from "../shared/interfaces"
 import { events } from "@/lib/events"
+import Log from "@/models/Log"
 
 const vehicleResolvers = {
   Query: {
@@ -68,19 +69,15 @@ const vehicleResolvers = {
   Mutation: {
     createVehicle: async (_: any, { input }: { input: any }, ctx: IContext) => {
       if (!ctx?.session) throw new Error("Unauthenticated")
+      const user = ctx.session.user
+
       try {
         const vehicle = await vehicleService.createVehicle(input)
         if (!vehicle) throw new Error("Failed to create vehicle")
 
-        // Push event
-        events.emit("update", {
-          type: "VEHICLE_UPDATE",
-          payload: {
-            refetch: true,
-            message: `${ctx.session.user.firstName} ${ctx.session.user.lastName} created a vehicle: ${vehicle.name}.`,
-            roles: ["admin", "hr"],
-            receivers: [],
-          },
+        await Log.create({
+          user: user._id as unknown as ObjectId,
+          action: `Vehicle created: ${vehicle.name}.`,
         })
 
         return {
@@ -94,18 +91,15 @@ const vehicleResolvers = {
     },
     updateVehicle: async (_: any, { input }: { input: any }, ctx: IContext) => {
       if (!ctx?.session) throw new Error("Unauthenticated")
+      const user = ctx.session.user
+
       try {
         const vehicle = await vehicleService.updateVehicle(input._id, input)
         if (!vehicle) throw new Error("Failed to update vehicle")
 
-        events.emit("update", {
-          type: "VEHICLE_UPDATE",
-          payload: {
-            refetch: true,
-            message: `${ctx.session.user.firstName} ${ctx.session.user.lastName} updated a vehicle: ${vehicle.name}.`,
-            roles: ["admin", "hr"],
-            receivers: [],
-          },
+        await Log.create({
+          user: user._id as unknown as ObjectId,
+          action: `Vehicle updated: ${vehicle.name}.`,
         })
 
         return {
@@ -123,18 +117,15 @@ const vehicleResolvers = {
       ctx: IContext
     ) => {
       if (!ctx?.session) throw new Error("Unauthenticated")
+      const user = ctx.session.user
+
       try {
         const vehicle = await vehicleService.changeVehicleStatus(_id, status)
         if (!vehicle) throw new Error("Failed to change vehicle status")
 
-        events.emit("update", {
-          type: "VEHICLE_UPDATE",
-          payload: {
-            refetch: true,
-            message: `${ctx.session.user.firstName} ${ctx.session.user.lastName} updated a vehicle: ${vehicle.name}.`,
-            roles: ["admin", "hr"],
-            receivers: [],
-          },
+        await Log.create({
+          user: user._id as unknown as ObjectId,
+          action: `Vehicle status changed to ${status}.`,
         })
 
         return {

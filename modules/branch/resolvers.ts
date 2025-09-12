@@ -1,7 +1,7 @@
 import { ObjectId } from "mongoose"
 import branchService from "./services"
 import { IContext } from "../shared/interfaces"
-import { events } from "@/lib/events"
+import Log from "@/models/Log"
 
 const branchResolvers = {
   Query: {
@@ -66,10 +66,14 @@ const branchResolvers = {
   Mutation: {
     createBranch: async (_: any, { input }: { input: any }, ctx: IContext) => {
       if (!ctx?.session) throw new Error("Unauthenticated")
+      const user = ctx.session.user
       try {
         const branch = await branchService.createBranch(input)
         if (!branch) throw new Error("Failed to create branch")
-
+        await Log.create({
+          user: user._id as unknown as ObjectId,
+          action: `Branch created: ${branch.name}.`,
+        })
         return {
           ok: true,
           message: "Branch created successfully",
@@ -81,9 +85,15 @@ const branchResolvers = {
     },
     updateBranch: async (_: any, { input }: { input: any }, ctx: IContext) => {
       if (!ctx?.session) throw new Error("Unauthenticated")
+      const user = ctx.session.user
       try {
         const branch = await branchService.updateBranch(input._id, input)
         if (!branch) throw new Error("Failed to update branch")
+
+        await Log.create({
+          user: user._id as unknown as ObjectId,
+          action: `Branch updated: ${branch.name}.`,
+        })
 
         return {
           ok: true,
@@ -100,9 +110,16 @@ const branchResolvers = {
       ctx: IContext
     ) => {
       if (!ctx?.session) throw new Error("Unauthenticated")
+      const user = ctx.session.user
+
       try {
         const branch = await branchService.changeBranchStatus(_id, status)
         if (!branch) throw new Error("Failed to change branch status")
+
+        await Log.create({
+          user: user._id as unknown as ObjectId,
+          action: `Branch status changed to ${status}.`,
+        })
 
         return {
           ok: true,
