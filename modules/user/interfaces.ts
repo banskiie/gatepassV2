@@ -10,6 +10,7 @@ export interface IUser extends Document {
   lastName: string
   username: string
   password: string
+  contactNumber?: string
   branch: IBranch
   role: TRole
   canCreateForGuest: boolean
@@ -31,6 +32,7 @@ export interface IUserInput extends Request {
   lastName: string
   username: string
   password: string
+  contactNumber?: string
   branch: ObjectId
   role: TRole
   canCreateForGuest: boolean

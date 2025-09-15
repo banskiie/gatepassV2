@@ -2,6 +2,7 @@ import { ObjectId } from "mongoose"
 import branchService from "./services"
 import { IContext } from "../shared/interfaces"
 import Log from "@/models/Log"
+import yeastar from "@/lib/yeastar"
 
 const branchResolvers = {
   Query: {

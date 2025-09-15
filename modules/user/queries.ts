@@ -5,6 +5,7 @@ export const FETCH_USER = gql`
     fetchUser(_id: $_id) {
       _id
       username
+      contactNumber
       firstName
       lastName
       email

@@ -3,6 +3,7 @@ import {
   FETCH_ALL_REQUESTS,
   FETCH_REQUEST_TABLE,
   FETCH_PENDING_COUNT_BY_USER,
+  FETCH_ACTIVE_REQUESTS_WITH_VEHICLES,
 } from "./queries"
 import {
   APPROVE_REQUEST,
@@ -20,6 +21,10 @@ export const useFetchRequest = (_id?: string) =>
   useQuery<any>(FETCH_REQUEST, {
     variables: { _id },
     skip: !_id,
+    fetchPolicy: "network-only",
+  })
+export const useFetchActiveRequestsWithVehicles = () =>
+  useQuery<any>(FETCH_ACTIVE_REQUESTS_WITH_VEHICLES, {
     fetchPolicy: "network-only",
   })
 export const useFetchAllRequests = () =>

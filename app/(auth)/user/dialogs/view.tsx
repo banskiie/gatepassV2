@@ -65,6 +65,22 @@ export default function ViewDialog({
               {user?.username}
             </span>
           </div>
+          {user?.contactNumber ? (
+            <div className="flex flex-col gap-0.5 col-span-2">
+              <Label>Contact Number</Label>
+              <span className="block text-muted-foreground text-sm">
+                {user?.contactNumber}
+              </span>
+            </div>
+          ) : null}
+          {user?.email ? (
+            <div className="flex flex-col gap-0.5 col-span-2">
+              <Label>Email</Label>
+              <span className="block text-muted-foreground text-sm">
+                {user?.email}
+              </span>
+            </div>
+          ) : null}
           <div className="flex flex-col gap-0.5 col-span-2">
             <Label>Branch</Label>
             <span className="block text-muted-foreground text-sm">

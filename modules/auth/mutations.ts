@@ -10,6 +10,7 @@ export const LOGIN = gql`
         firstName
         lastName
         username
+        contactNumber
         role
         canCreateForGuest
         email

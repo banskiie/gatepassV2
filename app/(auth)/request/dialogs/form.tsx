@@ -21,7 +21,13 @@ import {
 } from "@/components/ui/form"
 import { Input } from "@/components/ui/input"
 import { zodResolver } from "@hookform/resolvers/zod"
-import { Check, ChevronsUpDown, PlusCircle, Trash2 } from "lucide-react"
+import {
+  Check,
+  ChevronsUpDown,
+  Loader2,
+  PlusCircle,
+  Trash2,
+} from "lucide-react"
 import { useTransition, useEffect, useState } from "react"
 import { useFieldArray, useForm } from "react-hook-form"
 import { z } from "zod"
@@ -76,15 +82,19 @@ import {
 const FormWarning = ({
   onSubmit,
   onCancel,
+  loading = false,
 }: {
   onSubmit: () => void
   onCancel: () => void
+  loading?: boolean
 }) => {
   const [open, setOpen] = useState<boolean>(false)
   return (
     <AlertDialog open={open} onOpenChange={setOpen}>
       <AlertDialogTrigger asChild>
-        <Button type="button">Submit</Button>
+        <Button className="w-20" disabled={loading} type="button">
+          {loading ? <Loader2 className="animate-spin" /> : "Submit"}
+        </Button>
       </AlertDialogTrigger>
       <AlertDialogContent>
         <AlertDialogHeader>
@@ -119,10 +129,17 @@ const FormWarning = ({
               onCancel()
               setOpen(false)
             }}
+            disabled={loading}
           >
             Cancel
           </AlertDialogCancel>
-          <AlertDialogAction onClick={onSubmit}>Continue</AlertDialogAction>
+          <AlertDialogAction
+            className="w-24"
+            disabled={loading}
+            onClick={onSubmit}
+          >
+            {loading ? <Loader2 className="animate-spin" /> : "Continue"}
+          </AlertDialogAction>
         </AlertDialogFooter>
       </AlertDialogContent>
     </AlertDialog>
@@ -258,6 +275,8 @@ const FormDialog = ({ id, refetch }: { id?: string; refetch?: () => void }) => {
       ...form.formState.defaultValues,
       expectedDeparture: new Date(),
       expectedReturn: new Date(addHours(new Date(), 4)),
+      gatepassType: ["itinerary"],
+      createdFor: user?._id.toString() || "",
     })
     setOpen(false)
   }
@@ -1164,6 +1183,7 @@ const FormDialog = ({ id, refetch }: { id?: string; refetch?: () => void }) => {
                 </Button>
               </DialogClose>
               <FormWarning
+                loading={isPending}
                 onCancel={() => setActiveTab("gatepass")}
                 onSubmit={() => form.handleSubmit(onSubmit)()}
               />

@@ -182,6 +182,44 @@ export const FETCH_ALL_REQUESTS = gql`
   }
 `
 
+export const FETCH_ACTIVE_REQUESTS_WITH_VEHICLES = gql`
+  query FetchActiveRequestsWithVehicles {
+    fetchActiveRequestsWithVehicles {
+      _id
+      isGuest
+      guestName
+      gatepassType
+      isBusinessTrip
+      expectedDeparture
+      expectedReturn
+      actualDeparture
+      actualReturn
+      requestStatus
+      createdAt
+      updatedAt
+      createdBy {
+        firstName
+        lastName
+      }
+      createdFor {
+        firstName
+        lastName
+      }
+      startingBranch {
+        name
+      }
+      purposes {
+        destination
+        reason
+      }
+      vehicle {
+        name
+        plateNumber
+      }
+    }
+  }
+`
+
 export const FETCH_REQUEST_TABLE = gql`
   query FetchRequestTable(
     $userId: ID

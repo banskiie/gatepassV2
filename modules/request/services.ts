@@ -104,6 +104,18 @@ const fetchRequestById = async (id: ObjectId) => {
   }
 }
 
+// Fetch Active Requests with Vehicles for Dashboard
+const fetchActiveRequestsWithVehicles = async () => {
+  const requests = await Request.find({
+    gatepassType: { $in: ["vehicle"] },
+    requestStatus: { $in: ["approved", "departed"] },
+  }).populate(
+    "createdBy createdFor vehicle startingBranch approvedBy.user endorsedBy.user rejectedBy"
+  )
+  if (!requests) return []
+  return requests
+}
+
 // Fetch All Requests
 const fetchAllRequests = async () =>
   Request.find().populate(
@@ -809,6 +821,7 @@ const updateRequest = async (id: ObjectId, input: any) => {
 
 const requestService = {
   fetchRequestById,
+  fetchActiveRequestsWithVehicles,
   fetchAllRequests,
   fetchRequestTable,
   fetchApproverList,

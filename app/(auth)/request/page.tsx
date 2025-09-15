@@ -65,7 +65,8 @@ const ActionsColumn = ({
       request?.requestStatus === "pending" ||
       request?.requestStatus === "endorsed" ||
       request?.requestStatus === "rejected"
-    )
+    ) &&
+    !!(request?.createdFor?._id != user?._id)
   const showEndorse = !!(
     user?.role === "user" &&
     user?.endorserSubordinates?.find(

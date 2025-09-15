@@ -7,6 +7,7 @@ const userTypeDefs = gql`
     lastName: String!
     username: String!
     password: String!
+    contactNumber: String
     branch: Branch
     role: Role!
     canCreateForGuest: Boolean
@@ -50,6 +51,7 @@ const userTypeDefs = gql`
     firstName: String!
     lastName: String!
     username: String!
+    contactNumber: String
     branch: ID!
     role: Role!
     canCreateForGuest: Boolean
@@ -67,6 +69,7 @@ const userTypeDefs = gql`
     firstName: String
     lastName: String
     username: String
+    contactNumber: String
     branch: ID
     role: Role
     canCreateForGuest: Boolean

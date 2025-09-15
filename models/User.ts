@@ -33,6 +33,10 @@ const User = new Schema<IUser>(
         message: "Select valid role.",
       },
     },
+    contactNumber: {
+      type: String,
+      required: false,
+    },
     canCreateForGuest: {
       type: Boolean,
       required: false,

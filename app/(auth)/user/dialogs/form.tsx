@@ -118,6 +118,7 @@ const FormDialog = ({ id, refetch }: { id?: string; refetch?: () => void }) => {
       firstName: "",
       lastName: "",
       username: "",
+      contactNumber: "",
       branch: "",
       department: "",
       email: "",
@@ -138,6 +139,8 @@ const FormDialog = ({ id, refetch }: { id?: string; refetch?: () => void }) => {
         ...user,
         branch: user?.branch?._id || "",
         department: user?.department?._id || "",
+        email: user?.email || "",
+        contactNumber: user?.contactNumber || "",
         approvers: user?.approvers.map((a: any) => a._id) || [],
         endorsers: user?.endorsers.map((a: any) => a._id) || [],
       })
@@ -270,6 +273,24 @@ const FormDialog = ({ id, refetch }: { id?: string; refetch?: () => void }) => {
                             {...field}
                             placeholder="Username"
                             disabled={isPending}
+                          />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                  <FormField
+                    control={form.control}
+                    name="contactNumber"
+                    render={({ field }) => (
+                      <FormItem className="col-span-2">
+                        <FormLabel>Contact No.</FormLabel>
+                        <FormControl>
+                          <Input
+                            {...field}
+                            placeholder="Contact Number"
+                            disabled={isPending}
+                            maxLength={10}
                           />
                         </FormControl>
                         <FormMessage />

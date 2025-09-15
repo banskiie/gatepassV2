@@ -49,7 +49,6 @@ const ActionsColumn = ({
           <DialogForm id={_id} refetch={refreshTable} />
         </DropdownMenuGroup>
         <DropdownMenuSeparator />
-        <DropdownMenuSeparator />
         <DropdownMenuGroup>
           <StatusDialog id={_id} refetch={refreshTable} />
         </DropdownMenuGroup>

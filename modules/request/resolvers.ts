@@ -9,6 +9,8 @@ import User from "@/models/User"
 import { IRequest } from "./interfaces"
 import Log from "@/models/Log"
 import Branch from "@/models/Branch"
+import yeastar from "@/lib/yeastar"
+import { transporter } from "@/lib/jobs"
 
 const requestResolvers = {
   Query: {
@@ -32,6 +34,17 @@ const requestResolvers = {
       } catch (error) {
         console.error(error)
         throw new Error("Failed to fetch requests")
+      }
+    },
+    fetchActiveRequestsWithVehicles: async (_: any, __: any, ctx: IContext) => {
+      if (!ctx?.session) throw new Error("Unauthenticated")
+      try {
+        const requests = await requestService.fetchActiveRequestsWithVehicles()
+        if (!requests) throw new Error("No active requests with vehicles found")
+        return requests
+      } catch (error) {
+        console.error(error)
+        throw new Error("Failed to fetch active requests with vehicles")
       }
     },
     fetchRequestTable: async (
@@ -188,6 +201,100 @@ const requestResolvers = {
           }.`,
         })
 
+        if (user?.role !== "admin") {
+          const approversContactNo = await Promise.all(
+            approvers.map(async (a: any) => {
+              const user = await userService.fetchUserById(a._id.toString())
+              return user?.contactNumber
+            })
+          )
+          const endorsersContactNo = await Promise.all(
+            endorsers.map(async (a: any) => {
+              const user = await userService.fetchUserById(a._id.toString())
+              return user?.contactNumber
+            })
+          )
+
+          const contactNumbers = [
+            ...approversContactNo,
+            ...endorsersContactNo,
+          ].filter((number) => number && number.length >= 10)
+
+          if (contactNumbers.length > 0)
+            yeastar.sendSMS({
+              destination: contactNumbers,
+              content: `C-ONE GATEPASS: A new gatepass request has been created for ${
+                request.isGuest
+                  ? request.guestName
+                  : `${request.createdFor?.firstName} ${request.createdFor?.lastName}`
+              } (${request.gatepassType.join(" and ")}${
+                request.vehicle ? `, Vehicle: ${request.vehicle.name}` : ""
+              }). Please log in to the Gatepass System to review and take action. This is an automated notification.`,
+            })
+
+          // Collect emails from approvers and endorsers
+          const approversEmails = await Promise.all(
+            approvers.map(async (a: any) => {
+              const user = await userService.fetchUserById(a._id.toString())
+              return user?.email
+            })
+          )
+          const endorsersEmails = await Promise.all(
+            endorsers.map(async (a: any) => {
+              const user = await userService.fetchUserById(a._id.toString())
+              return user?.email
+            })
+          )
+
+          const emailRecipients = [
+            ...approversEmails,
+            ...endorsersEmails,
+          ].filter((email) => !!email)
+
+          if (emailRecipients.length > 0)
+            transporter.sendMail({
+              from: `"C-ONE Gatepass Notification" <development@c-one.ph>`,
+              to: emailRecipients,
+              subject: "🚀 New Gatepass Request",
+              html: `
+              <div style="font-family: Arial, sans-serif; color: #222;">
+              <h2 style="color: #1976d2; margin-bottom: 0.5em;">🚀 New Gatepass Request</h2>
+              <p>
+                <strong>For:</strong>
+                ${
+                  request.isGuest
+                    ? request.guestName
+                    : `${request.createdFor?.firstName} ${request.createdFor?.lastName}`
+                }
+              </p>
+              <p>
+                <strong>Gatepass Type:</strong>
+                ${request.gatepassType
+                  .map((t: string) => t.charAt(0).toUpperCase() + t.slice(1))
+                  .join(" and ")}
+                ${
+                  request.vehicle
+                    ? `<br/><strong>Vehicle:</strong> ${request.vehicle.name}`
+                    : ""
+                }
+              </p>
+              <p>
+                Please <a href="http://192.168.10.99:32319" style="color: #1976d2; text-decoration: underline;">log in to the Gatepass System</a> to review and take action.
+              </p>
+              <hr style="margin: 2em 0; border: none; border-top: 1px solid #eee;">
+              <small style="color: #888;">This is an automated notification. Please do not reply to this email.</small>
+              </div>
+            `,
+              text: `C-ONE GATEPASS: A new gatepass request has been created for ${
+                request.isGuest
+                  ? request.guestName
+                  : `${request.createdFor?.firstName} ${request.createdFor?.lastName}`
+              } (${request.gatepassType.join(" and ")}${
+                request.vehicle ? `, Vehicle: ${request.vehicle.name}` : ""
+              }). Please log in to the Gatepass System to review and take action. This is an automated notification.`,
+            })
+        }
+
         events.emit("update", {
           type: "REQUEST_UPDATE",
           payload: {
@@ -281,7 +388,7 @@ const requestResolvers = {
     ) => {
       if (!ctx?.session) throw new Error("Unauthenticated")
       const user = ctx.session.user
-      const isAdmin = user.role === "admin"
+      const isAdmin = user.role === "admin" || user.role === "hr"
 
       try {
         const oldRequest = await requestService.fetchRequestById(_id)

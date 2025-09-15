@@ -10,7 +10,7 @@ import Vehicle from "@/models/Vehicle"
 import User from "@/models/User"
 import nodemailer from "nodemailer"
 
-const transporter = nodemailer.createTransport({
+export const transporter = nodemailer.createTransport({
   service: process.env.SMTP_SERVICE || "gmail",
   auth: {
     user: process.env.SMTP_USER,

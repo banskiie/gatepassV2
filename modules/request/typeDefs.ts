@@ -140,6 +140,7 @@ const requestTypeDefs = gql`
 
   type Query {
     fetchRequest(_id: ID!): Request
+    fetchActiveRequestsWithVehicles: [Request]
     fetchRequests: [Request]
     fetchRequestTable(
       first: Int = 10

@@ -8,6 +8,12 @@ export const UserSchema = z.object({
     .string()
     .min(4, { message: "Username must be at least 4 characters." })
     .trim(),
+  contactNumber: z
+    .string()
+    .optional()
+    .refine((val) => !val || /^\d{10}$/.test(val), {
+      message: "Contact Number must be exactly 10 digits.",
+    }),
   branch: z.string().nonempty({ message: "Branch is required." }).trim(),
   role: z.enum(Roles).nonoptional("Please select a role."),
   canCreateForGuest: z.boolean(),

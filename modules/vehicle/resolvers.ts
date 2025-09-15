@@ -1,7 +1,6 @@
 import { ObjectId } from "mongoose"
 import vehicleService from "./services"
 import { IContext } from "../shared/interfaces"
-import { events } from "@/lib/events"
 import Log from "@/models/Log"
 
 const vehicleResolvers = {
