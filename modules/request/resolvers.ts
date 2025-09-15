@@ -256,40 +256,13 @@ const requestResolvers = {
               from: `"C-ONE Gatepass Notification" <development@c-one.ph>`,
               to: emailRecipients,
               subject: "🚀 New Gatepass Request",
-              html: `
-              <div style="font-family: Arial, sans-serif; color: #222;">
-              <h2 style="color: #1976d2; margin-bottom: 0.5em;">🚀 New Gatepass Request</h2>
-              <p>
-                <strong>For:</strong>
-                ${
-                  request.isGuest
-                    ? request.guestName
-                    : `${request.createdFor?.firstName} ${request.createdFor?.lastName}`
-                }
-              </p>
-              <p>
-                <strong>Gatepass Type:</strong>
-                ${request.gatepassType
-                  .map((t: string) => t.charAt(0).toUpperCase() + t.slice(1))
-                  .join(" and ")}
-                ${
-                  request.vehicle
-                    ? `<br/><strong>Vehicle:</strong> ${request.vehicle.name}`
-                    : ""
-                }
-              </p>
-              <p>
-                Please <a href="http://192.168.10.99:32319" style="color: #1976d2; text-decoration: underline;">log in to the Gatepass System</a> to review and take action.
-              </p>
-              <hr style="margin: 2em 0; border: none; border-top: 1px solid #eee;">
-              <small style="color: #888;">This is an automated notification. Please do not reply to this email.</small>
-              </div>
-            `,
-              text: `C-ONE GATEPASS: A new gatepass request has been created for ${
+              text: `C-ONE GATEPASS: ${
                 request.isGuest
                   ? request.guestName
                   : `${request.createdFor?.firstName} ${request.createdFor?.lastName}`
-              } (${request.gatepassType.join(" and ")}${
+              } created a new gatepass request (${request.gatepassType.join(
+                " and "
+              )}${
                 request.vehicle ? `, Vehicle: ${request.vehicle.name}` : ""
               }). Please log in to the Gatepass System to review and take action. This is an automated notification.`,
             })

@@ -301,6 +301,7 @@ const fetchRequestTable = async ({
         const approverVehicles = approver.approverVehicles.map(
           (v: IVehicle) => v._id
         )
+
         const isEmergencyApprover = approver.approverType.includes("emergency")
         const isSickLeaveApprover = approver.approverType.includes("sick_leave")
 
@@ -308,49 +309,18 @@ const fetchRequestTable = async ({
         matchStage.$and = [
           {
             $or: [
-              {
-                $and: [
-                  {
-                    "createdFor._id": {
-                      $exists: true,
-                      $in: approverSubordinateIds,
-                    },
-                  },
-                ],
-              },
-              {
-                $and: [
-                  { "createdFor._id": { $exists: false } },
-                  { "createdBy._id": { $in: approverSubordinateIds } },
-                ],
-              },
+              { "createdFor._id": { $in: approverSubordinateIds } },
+              { "createdBy._id": { $in: approverSubordinateIds } },
               { "vehicle._id": { $exists: true, $in: approverVehicles } },
               ...(isEmergencyApprover ? [{ gatepassType: "emergency" }] : []),
               ...(isSickLeaveApprover ? [{ gatepassType: "sick_leave" }] : []),
             ],
           },
           {
-            $or: [
-              {
-                $and: [
-                  { requestStatus: "endorsed" },
-                  { endorsedBy: { $ne: [] } },
-                ],
-              },
-              {
-                $and: [
-                  { requestStatus: "pending" },
-                  {
-                    $or: [
-                      { "createdFor.endorsers": { $exists: false } },
-                      { "createdFor.endorsers": { $size: 0 } },
-                      { "createdBy.endorsers": { $exists: false } },
-                      { "createdBy.endorsers": { $size: 0 } },
-                    ],
-                  },
-                ],
-              },
-            ],
+            reuestStatus: { $in: ["pending", "endorsed"] },
+          },
+          {
+            "approvedBy.user._id": { $ne: new Types.ObjectId(userId) },
           },
         ]
         break
@@ -363,26 +333,16 @@ const fetchRequestTable = async ({
 
         matchStage.$and = [
           {
-            $or: [
-              {
-                $and: [
-                  {
-                    "createdFor._id": {
-                      $exists: true,
-                      $in: endorserSubordinateIds,
-                    },
-                  },
-                ],
-              },
-              {
-                $and: [
-                  { "createdFor._id": { $exists: false } },
-                  { "createdBy._id": { $in: endorserSubordinateIds } },
-                ],
-              },
+            $and: [
+              { "createdFor._id": { $in: endorserSubordinateIds } },
+              { "createdBy._id": { $in: endorserSubordinateIds } },
             ],
           },
           { requestStatus: "pending" },
+          {
+            // Exclude requests where gatepassType includes "sick_leave" or "emergency"
+            gatepassType: { $nin: ["sick_leave", "emergency"] },
+          },
         ]
         break
       case "history":
