@@ -116,7 +116,6 @@ const ViewDialog = ({
               </span>
             </div>
           ) : null}
-
           <div className="flex flex-col gap-0.5 col-span-2">
             <Label>Purpose</Label>
             <div className="flex flex-wrap gap-1">
@@ -129,7 +128,7 @@ const ViewDialog = ({
                   idx: number
                 ) => (
                   <span
-                    className="block text-muted-foreground text-sm"
+                    className="text-muted-foreground w-112 text-wrap break-words whitespace-pre-line"
                     key={idx}
                   >
                     {t.destination} → {t.reason}

@@ -6,9 +6,7 @@ import { IUser } from "../user/interfaces"
 import { IVehicle } from "../vehicle/interfaces"
 import userService from "../user/services"
 import User from "@/models/User"
-import { IRequest } from "./interfaces"
 import Log from "@/models/Log"
-import Branch from "@/models/Branch"
 import yeastar from "@/lib/yeastar"
 import { transporter } from "@/lib/jobs"
 
@@ -105,9 +103,9 @@ const requestResolvers = {
           approverVehicles,
         } = ctx.session.user
 
-        const createdForUser = (await userService.fetchUserById(
-          createdFor
-        )) as IUser
+        const createdForUser = createdFor
+          ? ((await userService.fetchUserById(createdFor)) as IUser)
+          : null
         const createdByUser = (await userService.fetchUserById(
           ctx.session.user._id.toString()
         )) as IUser
@@ -167,18 +165,19 @@ const requestResolvers = {
         const approvers = await requestService.fetchApproverList({
           gatepassType,
           createdBy: createdByUser._id,
-          createdFor: createdForUser._id,
+          createdFor: createdForUser?._id,
           vehicle,
         })
 
         const endorsers = await requestService.fetchEndorserList({
           createdBy: createdByUser._id,
-          createdFor: createdForUser._id,
+          createdFor: createdForUser?._id,
         })
 
         const request = await requestService.createRequest({
           ...input,
           createdBy: user._id,
+          createdFor: createdForUser?._id || null,
           requestStatus: requestStatusCheck,
           approvedBy: isAdmin
             ? input.gatepassType.map((t: string) => ({
@@ -309,6 +308,7 @@ const requestResolvers = {
         if (!oldRequest) throw new Error("Request not found")
         const request = await requestService.updateRequest(input._id, {
           ...input,
+          createdFor: input.createdFor?._id || null,
           requestStatus: !!(isAdmin || isHR)
             ? oldRequest.requestStatus
             : oldRequest.requestStatus === "endorsed"
@@ -405,8 +405,8 @@ const requestResolvers = {
 
         const approvers = await requestService.fetchApproverList({
           gatepassType,
-          createdBy: oldRequest.createdBy._id,
-          createdFor: oldRequest.createdFor._id,
+          createdBy: oldRequest.createdBy?._id,
+          createdFor: oldRequest.createdFor?._id,
           vehicle: oldRequest?.vehicle,
         })
 

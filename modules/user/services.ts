@@ -40,6 +40,8 @@ const fetchUserOptions = async () => {
 const fetchApproverOptions = async () => {
   const users = await User.find({
     approverType: { $in: ["itinerary"] },
+    role: { $ne: "monitoring" },
+
     status: true,
   })
   return users.map((user) => ({
@@ -52,6 +54,7 @@ const fetchApproverOptions = async () => {
 const fetchEndorserOptions = async () => {
   const users = await User.find({
     endorserType: { $in: ["itinerary"] },
+    role: { $ne: "monitoring" },
     status: true,
   })
   return users.map((user) => ({
@@ -64,6 +67,7 @@ const fetchEndorserOptions = async () => {
 const fetchVehicleApproverOptions = async () => {
   const users = await User.find({
     approverType: { $in: ["vehicle"] },
+    role: { $ne: "monitoring" },
     status: true,
   })
   return users.map((user) => ({

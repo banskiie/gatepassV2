@@ -63,7 +63,7 @@ const CheckDialog = ({
         <div className="flex flex-col gap-1.5 text-sm my-2">
           <div className="flex flex-col gap-0.5">
             <Label>Requested By</Label>
-            <span className="text-muted-foreground">
+            <span className="text-muted-foreground break-words whitespace-pre-line w-104">
               {request?.isGuest
                 ? `${request?.guestName} (Guest)`
                 : `${request?.createdBy?.firstName} ${request?.createdBy?.lastName}`}
@@ -72,7 +72,7 @@ const CheckDialog = ({
           {request?.vehicle ? (
             <div className="flex flex-col gap-0.5">
               <Label>Vehicle</Label>
-              <span className="text-muted-foreground">
+              <span className="text-muted-foreground break-words whitespace-pre-line w-104">
                 {request?.vehicle?.name}
               </span>
             </div>
@@ -80,7 +80,7 @@ const CheckDialog = ({
           {request?.items && request?.items.length ? (
             <div className="flex flex-col gap-0.5">
               <Label>Items</Label>
-              <span className="text-muted-foreground">
+              <span className="text-muted-foreground break-words whitespace-pre-line w-104">
                 {request?.items
                   .map((item) => `${item.name} (${item.quantity})`)
                   .join(", ")}
@@ -90,7 +90,7 @@ const CheckDialog = ({
           {request?.startingBranch ? (
             <div className="flex flex-col gap-0.5">
               <Label>Destination</Label>
-              <span className="text-muted-foreground">
+              <span className="text-muted-foreground break-words whitespace-pre-line w-104">
                 {request?.startingBranch?.name} &rarr;{" "}
                 {request?.purposes
                   ?.map(
@@ -104,7 +104,7 @@ const CheckDialog = ({
           {request?.purposes.length ? (
             <div className="flex flex-col gap-0.5">
               <Label>Reason</Label>
-              <span className="text-muted-foreground">
+              <span className="text-muted-foreground break-words whitespace-pre-line w-104">
                 {request?.purposes
                   ?.map(
                     (p: { reason: string; destination: string }) => p.reason
@@ -116,7 +116,7 @@ const CheckDialog = ({
           {request?.expectedDeparture ? (
             <div className="flex flex-col gap-0.5">
               <Label>Expected Departure</Label>
-              <span className="text-muted-foreground">
+              <span className="text-muted-foreground break-words whitespace-pre-line w-104">
                 {format(new Date(request?.expectedDeparture), "PPpp")}
               </span>
             </div>

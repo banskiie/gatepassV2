@@ -25,6 +25,10 @@ export const UserSchema = z.object({
     .trim(),
   approverType: z.array(z.enum(Passes)),
   endorserType: z.array(z.enum(Passes)),
-  approvers: z.array(z.string()),
-  endorsers: z.array(z.string()),
+  approvers: z
+    .array(z.string())
+    .max(20, { message: "Maximum of 20 approvers allowed." }),
+  endorsers: z
+    .array(z.string())
+    .max(20, { message: "Maximum of 20 endorsers allowed." }),
 })

@@ -100,7 +100,8 @@ const ActionsColumn = ({
       request?.requestStatus === "pending" ||
       request?.requestStatus === "endorsed" ||
       request?.requestStatus === "approved"
-    )
+    ) &&
+    user?.role !== "monitoring"
   const showCheck =
     user?.role === "monitoring" &&
     !!(
@@ -288,7 +289,7 @@ const Page = () => {
           const guestName = row.original.guestName
           if (isGuest && guestName)
             return (
-              <div>
+              <div className="text-wrap w-[250px] truncate">
                 <span className="block font-medium text-amber-600">
                   {guestName}
                 </span>
@@ -303,13 +304,15 @@ const Page = () => {
             )
           if (createdBy._id === createdFor?._id || !createdFor)
             return (
-              <span className="block font-medium">
-                {createdBy.firstName} {createdBy.lastName}
-              </span>
+              <div className="text-wrap w-[250px] truncate">
+                <span className="block font-medium">
+                  {createdBy.firstName} {createdBy.lastName}
+                </span>
+              </div>
             )
           return (
-            <div>
-              <span className="block font-medium">
+            <div className="text-wrap w-[250px] truncate">
+              <span className="block font-medium w-[250px] truncate">
                 {createdFor
                   ? `${createdFor.firstName} ${createdFor.lastName}`
                   : "N/A"}
@@ -389,7 +392,7 @@ const Page = () => {
         ),
         cell: ({ row }) => {
           return (
-            <div className="text-wrap">
+            <div className="text-wrap w-[250px] truncate">
               {row.original.purposes
                 .map(
                   (p: { destination: string; reason: string }) => p.destination

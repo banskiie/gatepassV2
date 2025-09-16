@@ -809,41 +809,6 @@ const FormDialog = ({ id, refetch }: { id?: string; refetch?: () => void }) => {
                                 <CommandInput placeholder="Search approvers..." />
                                 <CommandList>
                                   <CommandGroup heading="Approvers">
-                                    <CommandItem
-                                      value="all"
-                                      className="flex justify-between"
-                                      onSelect={() => {
-                                        const currentApprovers =
-                                          field.value || []
-                                        const allApprovers =
-                                          approverOptions.map(
-                                            (b: IOption) => b.value
-                                          )
-
-                                        if (
-                                          currentApprovers.length ===
-                                          allApprovers.length
-                                        ) {
-                                          field.onChange([])
-                                        } else {
-                                          field.onChange([...allApprovers])
-                                        }
-                                      }}
-                                    >
-                                      {field.value?.length ===
-                                      approverOptions.length
-                                        ? "Unselect All"
-                                        : "Select All"}
-                                      <Check
-                                        className={cn(
-                                          "ml-auto",
-                                          field.value?.length ===
-                                            approverOptions.length
-                                            ? "opacity-100"
-                                            : "opacity-0"
-                                        )}
-                                      />
-                                    </CommandItem>
                                     {approverOptions.map((a: IOption) => (
                                       <CommandItem
                                         value={a.label}
@@ -940,41 +905,6 @@ const FormDialog = ({ id, refetch }: { id?: string; refetch?: () => void }) => {
                                 <CommandInput placeholder="Search endorsers..." />
                                 <CommandList>
                                   <CommandGroup heading="Endorsers">
-                                    <CommandItem
-                                      value="all"
-                                      className="flex justify-between"
-                                      onSelect={() => {
-                                        const currentEndorsers =
-                                          field.value || []
-                                        const allEndorsers =
-                                          endorserOptions.map(
-                                            (b: IOption) => b.value
-                                          )
-
-                                        if (
-                                          currentEndorsers.length ===
-                                          allEndorsers.length
-                                        ) {
-                                          field.onChange([])
-                                        } else {
-                                          field.onChange([...allEndorsers])
-                                        }
-                                      }}
-                                    >
-                                      {field.value?.length ===
-                                      endorserOptions.length
-                                        ? "Unselect All"
-                                        : "Select All"}
-                                      <Check
-                                        className={cn(
-                                          "ml-auto",
-                                          field.value?.length ===
-                                            endorserOptions.length
-                                            ? "opacity-100"
-                                            : "opacity-0"
-                                        )}
-                                      />
-                                    </CommandItem>
                                     {endorserOptions.map((e: IOption) => (
                                       <CommandItem
                                         value={e.label}

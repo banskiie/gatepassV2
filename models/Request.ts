@@ -5,7 +5,11 @@ import { model, models, Schema } from "mongoose"
 const Request = new Schema<IRequest>(
   {
     createdBy: { type: Schema.Types.ObjectId, ref: "User", required: true },
-    createdFor: { type: Schema.Types.ObjectId, ref: "User", required: false },
+    createdFor: {
+      type: Schema.Types.ObjectId,
+      ref: "User",
+      required: false,
+    },
     isGuest: { type: Boolean, default: false },
     guestName: { type: String, required: false },
     gatepassType: [{ type: String, enum: Passes }],

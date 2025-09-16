@@ -201,17 +201,42 @@ const Page = () => {
       },
       {
         accessorKey: "approverType",
-        header: "Type",
-        size: 150,
+        header: () => (
+          <SortingHeader
+            displayName="Type"
+            sortKey="approverType"
+            state={sortState}
+            resetPages={resetIndexes}
+            set={setSortState}
+          />
+        ),
+        footer: () => (
+          <ColumnFilter
+            state={filterState}
+            set={setFilterState}
+            sortKey="approverType"
+            displayName="Type"
+            type="SELECT"
+            options={[
+              { value: "itinerary", label: "Itinerary" },
+              { value: "vehicle", label: "Vehicle" },
+              { value: "emergency", label: "Emergency" },
+              { value: "sick_leave", label: "Sick Leave" },
+            ]}
+            reset={resetIndexes}
+          />
+        ),
         cell: ({ row }) => {
+          const { approverType } = row.original
           return (
             <div className="flex flex-col gap-0.5">
-              {row.original.approverType.map((t: string) => (
-                <TypeBadge key={t} type={t} />
+              {approverType.map((t: string, i: number) => (
+                <TypeBadge type={t} key={i} />
               ))}
             </div>
           )
         },
+        size: 40,
       },
       {
         accessorKey: "status",

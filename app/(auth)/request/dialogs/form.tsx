@@ -247,6 +247,7 @@ const FormDialog = ({ id, refetch }: { id?: string; refetch?: () => void }) => {
         hasItems: !!(request.items && request.items.length),
         vehicle: request.vehicle?._id || null,
         items: request?.items || [],
+        guestName: request.guestName || "",
       })
     }
   }, [data, form])
@@ -986,7 +987,10 @@ const FormDialog = ({ id, refetch }: { id?: string; refetch?: () => void }) => {
                                   <Input
                                     {...field}
                                     placeholder="Qty."
-                                    value={field.value || 1}
+                                    value={+field.value || 1}
+                                    onChange={(e) =>
+                                      field.onChange(parseInt(e.target.value))
+                                    }
                                     disabled={isPending}
                                     type="number"
                                     min={1}
