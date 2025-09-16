@@ -311,17 +311,93 @@ const fetchRequestTable = async ({
                 ? [
                     {
                       gatepassType: "itinerary",
-                      requestStatus: { $in: ["pending", "endorsed"] },
+                      "approvedBy.pass": {
+                        $ne: "itinerary",
+                      },
                       $or: [
+                        // Requests that do not need endorsement and has created for
                         {
-                          "createdFor._id": {
-                            $in: approverSubordinateIds,
-                          },
+                          $and: [
+                            { requestStatus: { $in: ["pending"] } },
+                            { createdFor: { $exists: true, $ne: null } },
+                            {
+                              "createdFor._id": {
+                                $in: approverSubordinateIds,
+                              },
+                            },
+                            {
+                              $or: [
+                                { "createdFor.endorsers": { $size: 0 } },
+                                {
+                                  $and: [
+                                    {
+                                      "createdFor.endorsers": {
+                                        $ne: [],
+                                      },
+                                      endorsedBy: { $exists: true, $ne: [] },
+                                    },
+                                  ],
+                                },
+                              ],
+                            },
+                          ],
                         },
+                        // Requests that do not need endorsement and has no created for
                         {
-                          "createdBy._id": {
-                            $in: approverSubordinateIds,
-                          },
+                          $and: [
+                            { requestStatus: { $in: ["pending"] } },
+                            { createdFor: { $exists: false, $ne: null } },
+                            {
+                              "createdBy._id": {
+                                $in: approverSubordinateIds,
+                              },
+                            },
+                            {
+                              $or: [
+                                { "createdBy.endorsers": { $size: 0 } },
+                                {
+                                  $and: [
+                                    {
+                                      "createdBy.endorsers": {
+                                        $ne: [],
+                                      },
+                                      endorsedBy: { $exists: true, $ne: [] },
+                                    },
+                                  ],
+                                },
+                              ],
+                            },
+                          ],
+                        },
+                        // Requests that needed endorsement and has created for
+                        {
+                          $and: [
+                            { requestStatus: { $in: ["endorsed"] } },
+                            { createdFor: { $exists: true, $ne: null } },
+                            {
+                              "createdFor._id": {
+                                $in: approverSubordinateIds,
+                              },
+                            },
+                            {
+                              endorsedBy: { $exists: true, $ne: [] },
+                            },
+                          ],
+                        },
+                        // Requests that needed endorsement and has no created for
+                        {
+                          $and: [
+                            { requestStatus: { $in: ["endorsed"] } },
+                            { createdFor: { $exists: false, $ne: null } },
+                            {
+                              "createdBy._id": {
+                                $in: approverSubordinateIds,
+                              },
+                            },
+                            {
+                              endorsedBy: { $exists: true, $ne: [] },
+                            },
+                          ],
                         },
                       ],
                     },
@@ -331,6 +407,9 @@ const fetchRequestTable = async ({
                 ? [
                     {
                       gatepassType: "vehicle",
+                      "approvedBy.pass": {
+                        $ne: "vehicle",
+                      },
                       requestStatus: { $in: ["pending", "endorsed"] },
                       "vehicle._id": {
                         $in: approverVehicles,
@@ -724,17 +803,93 @@ const fetchPendingCountByUser = async (id: ObjectId) => {
             ? [
                 {
                   gatepassType: "itinerary",
-                  requestStatus: { $in: ["pending", "endorsed"] },
+                  "approvedBy.pass": {
+                    $ne: "itinerary",
+                  },
                   $or: [
+                    // Requests that do not need endorsement and has created for
                     {
-                      "createdFor._id": {
-                        $in: approverSubordinateIds,
-                      },
+                      $and: [
+                        { requestStatus: { $in: ["pending"] } },
+                        { createdFor: { $exists: true, $ne: null } },
+                        {
+                          "createdFor._id": {
+                            $in: approverSubordinateIds,
+                          },
+                        },
+                        {
+                          $or: [
+                            { "createdFor.endorsers": { $size: 0 } },
+                            {
+                              $and: [
+                                {
+                                  "createdFor.endorsers": {
+                                    $ne: [],
+                                  },
+                                  endorsedBy: { $exists: true, $ne: [] },
+                                },
+                              ],
+                            },
+                          ],
+                        },
+                      ],
                     },
+                    // Requests that do not need endorsement and has no created for
                     {
-                      "createdBy._id": {
-                        $in: approverSubordinateIds,
-                      },
+                      $and: [
+                        { requestStatus: { $in: ["pending"] } },
+                        { createdFor: { $exists: false, $ne: null } },
+                        {
+                          "createdBy._id": {
+                            $in: approverSubordinateIds,
+                          },
+                        },
+                        {
+                          $or: [
+                            { "createdBy.endorsers": { $size: 0 } },
+                            {
+                              $and: [
+                                {
+                                  "createdBy.endorsers": {
+                                    $ne: [],
+                                  },
+                                  endorsedBy: { $exists: true, $ne: [] },
+                                },
+                              ],
+                            },
+                          ],
+                        },
+                      ],
+                    },
+                    // Requests that needed endorsement and has created for
+                    {
+                      $and: [
+                        { requestStatus: { $in: ["endorsed"] } },
+                        { createdFor: { $exists: true, $ne: null } },
+                        {
+                          "createdFor._id": {
+                            $in: approverSubordinateIds,
+                          },
+                        },
+                        {
+                          endorsedBy: { $exists: true, $ne: [] },
+                        },
+                      ],
+                    },
+                    // Requests that needed endorsement and has no created for
+                    {
+                      $and: [
+                        { requestStatus: { $in: ["endorsed"] } },
+                        { createdFor: { $exists: false, $ne: null } },
+                        {
+                          "createdBy._id": {
+                            $in: approverSubordinateIds,
+                          },
+                        },
+                        {
+                          endorsedBy: { $exists: true, $ne: [] },
+                        },
+                      ],
                     },
                   ],
                 },
@@ -744,8 +899,11 @@ const fetchPendingCountByUser = async (id: ObjectId) => {
             ? [
                 {
                   gatepassType: "vehicle",
+                  "approvedBy.pass": {
+                    $ne: "vehicle",
+                  },
                   requestStatus: { $in: ["pending", "endorsed"] },
-                  vehicle: {
+                  "vehicle._id": {
                     $in: approverVehicles,
                   },
                 },
