@@ -628,11 +628,20 @@ const requestResolvers = {
     ) => {
       if (!ctx?.session) throw new Error("Unauthenticated")
       const user = ctx.session.user
+      const oldRequest = await requestService.fetchRequestById(_id)
       try {
-        const request = await requestService.updateRequest(_id, {
-          requestStatus: "departed",
-          actualDeparture: new Date(),
-        })
+        const request = await requestService.updateRequest(
+          _id,
+          {
+            requestStatus: !!(
+              oldRequest?.gatepassType.includes("sick_leave") ||
+              oldRequest?.gatepassType.includes("emergency")
+            )
+              ? "completed"
+              : "departed",
+            actualDeparture: new Date(),
+          }
+        )
         if (!request) throw new Error("Failed to update request")
 
         await Log.create({
