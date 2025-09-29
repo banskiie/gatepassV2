@@ -470,13 +470,19 @@ const requestResolvers = {
         })
         if (!request) throw new Error("Failed to update request")
 
+        const createdForUser = request.createdFor
+          ? await User.findById(request.createdFor)
+          : null
+
         await Log.create({
           user: user._id as unknown as ObjectId,
-          action: `Approved a request from ${
+          action: `Approved a request ${
             request.isGuest
-              ? request.guestName
-              : `${request.createdFor?.firstName} ${request.createdFor?.lastName}`
-          }.`,
+              ? `for ${request.guestName} (Guest)`
+              : createdForUser
+              ? `for ${createdForUser?.firstName} ${createdForUser?.lastName}`
+              : null
+          }`.trim(),
         })
 
         events.emit("update", {
@@ -487,9 +493,11 @@ const requestResolvers = {
               user.lastName
             } approved a request from ${
               request.isGuest
-                ? request.guestName
-                : `${request.createdFor?.firstName} ${request.createdFor?.lastName}`
-            }.`,
+                ? `for ${request.guestName} (Guest)`
+                : createdForUser
+                ? `for ${createdForUser?.firstName} ${createdForUser?.lastName}`
+                : null
+            }`.trim(),
             roles: ["admin", "hr"],
             receivers: [
               request.createdBy?._id,
@@ -630,18 +638,15 @@ const requestResolvers = {
       const user = ctx.session.user
       const oldRequest = await requestService.fetchRequestById(_id)
       try {
-        const request = await requestService.updateRequest(
-          _id,
-          {
-            requestStatus: !!(
-              oldRequest?.gatepassType.includes("sick_leave") ||
-              oldRequest?.gatepassType.includes("emergency")
-            )
-              ? "completed"
-              : "departed",
-            actualDeparture: new Date(),
-          }
-        )
+        const request = await requestService.updateRequest(_id, {
+          requestStatus: !!(
+            oldRequest?.gatepassType.includes("sick_leave") ||
+            oldRequest?.gatepassType.includes("emergency")
+          )
+            ? "completed"
+            : "departed",
+          actualDeparture: new Date(),
+        })
         if (!request) throw new Error("Failed to update request")
 
         await Log.create({
