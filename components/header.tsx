@@ -164,7 +164,7 @@ function ProfileMenu() {
 export default function Header() {
   return (
     <div className="h-11 flex items-center justify-between px-2">
-      <SidebarTrigger />
+      <SidebarTrigger className="scale-175" />
       <ProfileMenu />
     </div>
   )

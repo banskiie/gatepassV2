@@ -80,12 +80,15 @@ const Page = () => {
     loading,
     fetchMore,
     refetch,
+    error
   } = useFetchUserTable({
     first: rows * (currentIndex + 1),
     search: searchKeyword,
     filter: filterState,
     sort: sortState,
   })
+
+  if (error) console.error(error)
 
   // Fetch Data
   const { data, pageInfo } = useMemo(() => {
