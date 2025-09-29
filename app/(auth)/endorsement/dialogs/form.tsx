@@ -84,7 +84,7 @@ const FormWarning = ({
   return (
     <AlertDialog open={open} onOpenChange={setOpen}>
       <AlertDialogTrigger asChild>
-        <Button type="button">Submit</Button>
+        <Button className="md:w-20 w-full" type="button">Submit</Button>
       </AlertDialogTrigger>
       <AlertDialogContent>
         <AlertDialogHeader>

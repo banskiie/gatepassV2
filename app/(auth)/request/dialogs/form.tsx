@@ -92,7 +92,7 @@ const FormWarning = ({
   return (
     <AlertDialog open={open} onOpenChange={setOpen}>
       <AlertDialogTrigger asChild>
-        <Button className="w-20" disabled={loading} type="button">
+        <Button className="md:w-20 w-full" disabled={loading} type="button">
           {loading ? <Loader2 className="animate-spin" /> : "Submit"}
         </Button>
       </AlertDialogTrigger>

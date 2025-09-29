@@ -253,7 +253,7 @@ const Page = () => {
           const guestName = row.original.guestName
           if (isGuest && guestName)
             return (
-              <div className="text-wrap w-[250px] truncate">
+              <div className="text-wrap w-[150px] truncate">
                 <span className="block font-medium text-amber-600">
                   {guestName}
                 </span>
@@ -268,15 +268,15 @@ const Page = () => {
             )
           if (createdBy._id === createdFor?._id || !createdFor)
             return (
-              <div className="text-wrap w-[250px] truncate">
+              <div className="text-wrap w-[150px] truncate">
                 <span className="block font-medium">
                   {createdBy.firstName} {createdBy.lastName}
                 </span>
               </div>
             )
           return (
-            <div className="text-wrap w-[250px] truncate">
-              <span className="block font-medium w-[250px] truncate">
+            <div className="text-wrap w-[150px] truncate">
+              <span className="block font-medium w-[150px] truncate">
                 {createdFor
                   ? `${createdFor.firstName} ${createdFor.lastName}`
                   : "N/A"}
@@ -291,7 +291,7 @@ const Page = () => {
             </div>
           )
         },
-        size: 250,
+        size: 150,
       },
       {
         accessorKey: "gatepassType",
@@ -356,7 +356,7 @@ const Page = () => {
         ),
         cell: ({ row }) => {
           return (
-            <div className="text-wrap w-[250px] truncate">
+            <div className="text-wrap w-[150px] truncate">
               {row.original.purposes
                 .map(
                   (p: { destination: string; reason: string }) => p.destination
@@ -365,7 +365,7 @@ const Page = () => {
             </div>
           )
         },
-        size: 250,
+        size: 150,
       },
       {
         accessorKey: "expectedDeparture",
