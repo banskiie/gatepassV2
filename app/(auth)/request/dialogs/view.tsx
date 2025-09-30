@@ -116,7 +116,7 @@ const ViewDialog = ({
               </span>
             </div>
           ) : null}
-          {request?.items ? (
+          {!!(request?.items && request?.items.length) ? (
             <div className="flex flex-col gap-0.5 col-span-2">
               <Label>Items</Label>
               <div className="flex flex-col">
