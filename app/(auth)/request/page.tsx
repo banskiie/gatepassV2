@@ -94,6 +94,17 @@ const ActionsColumn = ({
         (s: IUser) =>
           s._id === request?.createdBy?._id ||
           s._id === request?.createdFor?._id
+      ) ||
+      !!(
+        !!(
+          user?._id === request?.createdFor?._id ||
+          user?._id === request?.createdBy?._id
+        ) &&
+        !!(
+          request?.requestStatus === "pending" ||
+          request?.requestStatus === "approved" ||
+          request?.requestStatus === "endorsed"
+        )
       )
     ) &&
     !!(
