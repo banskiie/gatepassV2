@@ -116,6 +116,24 @@ const ViewDialog = ({
               </span>
             </div>
           ) : null}
+          {request?.items ? (
+            <div className="flex flex-col gap-0.5 col-span-2">
+              <Label>Items</Label>
+              <div className="flex flex-col">
+                {request?.items?.map((item: any, index: number) => (
+                  <span
+                    className="block text-muted-foreground text-sm"
+                    key={index}
+                  >
+                    <span className="font-medium">
+                      {item.quantity} {item.uom}
+                    </span>
+                    <span> - {item.name}</span>
+                  </span>
+                ))}
+              </div>
+            </div>
+          ) : null}
 
           <div className="flex flex-col gap-0.5 col-span-2">
             <Label>Purpose</Label>
