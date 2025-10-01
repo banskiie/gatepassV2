@@ -308,7 +308,6 @@ const requestResolvers = {
         if (!oldRequest) throw new Error("Request not found")
         const request = await requestService.updateRequest(input._id, {
           ...input,
-          createdFor: input.createdFor?._id || null,
           requestStatus: !!(isAdmin || isHR)
             ? oldRequest.requestStatus
             : oldRequest.requestStatus === "endorsed"
