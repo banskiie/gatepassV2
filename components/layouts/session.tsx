@@ -22,7 +22,13 @@ const SessionLayout = ({
     <SSEProvider>
       <ApolloProvider client={client}>
         {children}
-        <Toaster richColors theme="light" visibleToasts={5} expand />
+        <Toaster
+          richColors
+          theme="light"
+          visibleToasts={1}
+          expand
+          position="bottom-left"
+        />
       </ApolloProvider>
     </SSEProvider>
   </SessionProvider>
