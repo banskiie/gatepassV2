@@ -27,6 +27,7 @@ const SessionLayout = ({
           theme="light"
           visibleToasts={1}
           expand
+          duration={3000}
           position="bottom-left"
         />
       </ApolloProvider>
