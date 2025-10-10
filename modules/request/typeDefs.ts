@@ -96,7 +96,7 @@ const requestTypeDefs = gql`
   }
 
   input CreateRequestInput {
-    createdFor: ID!
+    createdFor: ID
     isGuest: Boolean!
     guestName: String
     gatepassType: [PassType]
