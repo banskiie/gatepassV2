@@ -987,7 +987,7 @@ const FormDialog = ({ id, refetch }: { id?: string; refetch?: () => void }) => {
                                   <Input
                                     {...field}
                                     placeholder="Qty."
-                                    value={+field.value || 1}
+                                    value={+field.value! || 1}
                                     onChange={(e) =>
                                       field.onChange(parseInt(e.target.value))
                                     }
@@ -1028,97 +1028,97 @@ const FormDialog = ({ id, refetch }: { id?: string; refetch?: () => void }) => {
                                         </SelectLabel>
                                         <SelectItem value="pc(s)">
                                           piece
-                                          {form.watch(
+                                          {(form.watch(
                                             `items.${index}.quantity`
-                                          ) > 1
+                                          ) || 0) > 1
                                             ? "s"
                                             : ""}
                                         </SelectItem>
                                         <SelectItem value="unit(s)">
                                           unit
-                                          {form.watch(
+                                          {(form.watch(
                                             `items.${index}.quantity`
-                                          ) > 1
+                                          ) || 0) > 1
                                             ? "s"
                                             : ""}
                                         </SelectItem>
                                         <SelectItem value="ton(s)">
                                           ton
-                                          {form.watch(
+                                          {(form.watch(
                                             `items.${index}.quantity`
-                                          ) > 1
+                                          ) || 0) > 1
                                             ? "s"
                                             : ""}
                                         </SelectItem>
                                         <SelectItem value="gallon(s)">
                                           gallon
-                                          {form.watch(
+                                          {(form.watch(
                                             `items.${index}.quantity`
-                                          ) > 1
+                                          ) || 0) > 1
                                             ? "s"
                                             : ""}
                                         </SelectItem>
                                         <SelectItem value="liter(s)">
                                           liter
-                                          {form.watch(
+                                          {(form.watch(
                                             `items.${index}.quantity`
-                                          ) > 1
+                                          ) || 0) > 1
                                             ? "s"
                                             : ""}
                                         </SelectItem>
                                         <SelectItem value="kilo(s)">
                                           kilo
-                                          {form.watch(
+                                          {(form.watch(
                                             `items.${index}.quantity`
-                                          ) > 1
+                                          ) || 0) > 1
                                             ? "s"
                                             : ""}
                                         </SelectItem>
                                         <SelectItem value="pack(s)">
                                           pack
-                                          {form.watch(
+                                          {(form.watch(
                                             `items.${index}.quantity`
-                                          ) > 1
+                                          ) || 0) > 1
                                             ? "s"
                                             : ""}
                                         </SelectItem>
                                         <SelectItem value="box(es)">
                                           box
-                                          {form.watch(
+                                          {(form.watch(
                                             `items.${index}.quantity`
-                                          ) > 1
+                                          ) || 0) > 1
                                             ? "es"
                                             : ""}
                                         </SelectItem>
                                         <SelectItem value="pair(s)">
                                           pair
-                                          {form.watch(
+                                          {(form.watch(
                                             `items.${index}.quantity`
-                                          ) > 1
+                                          ) || 0) > 1
                                             ? "s"
                                             : ""}
                                         </SelectItem>
                                         <SelectItem value="set(s)">
                                           set
-                                          {form.watch(
+                                          {(form.watch(
                                             `items.${index}.quantity`
-                                          ) > 1
+                                          ) || 0) > 1
                                             ? "s"
                                             : ""}
                                         </SelectItem>
                                         <SelectItem value="meter(s)">
                                           meter
-                                          {form.watch(
+                                          {(form.watch(
                                             `items.${index}.quantity`
-                                          ) > 1
+                                          ) || 0) > 1
                                             ? "s"
                                             : ""}
                                         </SelectItem>
                                         <SelectItem value="sack(s)">
                                           sack
-                                          {form.watch(
+                                          {(form.watch(
                                             `items.${index}.quantity`
-                                          ) > 1
+                                          ) || 0) > 1
                                             ? "s"
                                             : ""}
                                         </SelectItem>
