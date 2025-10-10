@@ -808,7 +808,10 @@ const FormDialog = ({ id, refetch }: { id?: string; refetch?: () => void }) => {
                               <Command>
                                 <CommandInput placeholder="Search approvers..." />
                                 <CommandList>
-                                  <CommandGroup heading="Approvers">
+                                  <CommandGroup
+                                    heading="Approvers"
+                                    className="sm:max-h-60 max-h-36 overflow-y-auto"
+                                  >
                                     {approverOptions.map((a: IOption) => (
                                       <CommandItem
                                         value={a.label}
@@ -904,7 +907,10 @@ const FormDialog = ({ id, refetch }: { id?: string; refetch?: () => void }) => {
                               <Command>
                                 <CommandInput placeholder="Search endorsers..." />
                                 <CommandList>
-                                  <CommandGroup heading="Endorsers">
+                                  <CommandGroup
+                                    heading="Endorsers"
+                                    className="sm:max-h-60 max-h-36 overflow-y-auto"
+                                  >
                                     {endorserOptions.map((e: IOption) => (
                                       <CommandItem
                                         value={e.label}
