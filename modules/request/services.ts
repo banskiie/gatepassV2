@@ -242,8 +242,10 @@ const fetchRequestTable = async ({
             // Date Range Filtering
             const dates = term.split("_")
             if (dates.length !== 2) throw new Error("Invalid date range format")
-            const from = startOfDay(parseISO(dates[0]))
-            const to = endOfDay(parseISO(dates[1]))
+            // const from = startOfDay(parseISO(dates[0]))
+            // const to = endOfDay(parseISO(dates[1]))
+            const from = new Date(dates[0])
+            const to = new Date(dates[1])
             return { [key]: { $gte: from, $lte: to } }
           case "SELECT":
             // Select Filtering

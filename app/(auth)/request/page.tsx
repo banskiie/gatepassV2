@@ -214,23 +214,6 @@ const Page = () => {
 
   const columns: ColumnDef<IRequest | any>[] = useMemo(
     () => [
-      // {
-      //   id: "select",
-      //   footer: () => (
-      //     <SelectionHeader
-      //       set={setRowSelection}
-      //       state={rowSelection}
-      //       data={data}
-      //     />
-      //   ),
-      //   cell: ({ row }) => (
-      //     <Checkbox
-      //       checked={row.getIsSelected()}
-      //       onCheckedChange={(value) => row.toggleSelected(!!value)}
-      //     />
-      //   ),
-      //   size: 20,
-      // },
       {
         accessorKey: "updatedAt",
         header: () => (
@@ -335,6 +318,40 @@ const Page = () => {
                   : "N/A"}
                 )
               </span>
+            </div>
+          )
+        },
+        size: 120,
+      },
+      {
+        accessorKey: "vehicle.name",
+        header: () => (
+          <SortingHeader
+            displayName="Vehicle"
+            sortKey="vehicle.name"
+            state={sortState}
+            resetPages={resetIndexes}
+            set={setSortState}
+          />
+        ),
+        footer: () => (
+          <ColumnFilter
+            state={filterState}
+            set={setFilterState}
+            sortKey="vehicle.name"
+            displayName="Vehicle"
+            reset={resetIndexes}
+          />
+        ),
+        cell: ({ row }) => {
+          const vehicle = row.original.vehicle
+          return (
+            <div className="text-wrap max-w-[150px] truncate">
+              {vehicle ? (
+                <span className="block">{vehicle.name}</span>
+              ) : (
+                <span className="text-muted-foreground">No vehicle</span>
+              )}
             </div>
           )
         },
@@ -478,7 +495,7 @@ const Page = () => {
         size: 40,
       },
     ],
-    [data, filterState, rowSelection, sortState]
+    [filterState, sortState]
   )
 
   const nextPage = async (after?: string) => {

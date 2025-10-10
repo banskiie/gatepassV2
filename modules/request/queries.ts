@@ -268,12 +268,7 @@ export const FETCH_REQUEST_TABLE = gql`
             destination
             reason
           }
-          items {
-            name
-            quantity
-            uom
-            return
-          }
+
           vehicle {
             _id
             name
