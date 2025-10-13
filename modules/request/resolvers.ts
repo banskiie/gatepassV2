@@ -231,40 +231,40 @@ const requestResolvers = {
               }). Please log in to the Gatepass System to review and take action. This is an automated notification.`,
             })
 
-          // Collect emails from approvers and endorsers
-          const approversEmails = await Promise.all(
-            approvers.map(async (a: any) => {
-              const user = await userService.fetchUserById(a._id.toString())
-              return user?.email
-            })
-          )
-          const endorsersEmails = await Promise.all(
-            endorsers.map(async (a: any) => {
-              const user = await userService.fetchUserById(a._id.toString())
-              return user?.email
-            })
-          )
+          // // Collect emails from approvers and endorsers
+          // const approversEmails = await Promise.all(
+          //   approvers.map(async (a: any) => {
+          //     const user = await userService.fetchUserById(a._id.toString())
+          //     return user?.email
+          //   })
+          // )
+          // const endorsersEmails = await Promise.all(
+          //   endorsers.map(async (a: any) => {
+          //     const user = await userService.fetchUserById(a._id.toString())
+          //     return user?.email
+          //   })
+          // )
 
-          const emailRecipients = [
-            ...approversEmails,
-            ...endorsersEmails,
-          ].filter((email) => !!email)
+          // const emailRecipients = [
+          //   ...approversEmails,
+          //   ...endorsersEmails,
+          // ].filter((email) => !!email)
 
-          if (emailRecipients.length > 0)
-            transporter.sendMail({
-              from: `"C-ONE Gatepass Notification" <development@c-one.ph>`,
-              to: emailRecipients,
-              subject: "🚀 New Gatepass Request",
-              text: `C-ONE GATEPASS: ${
-                request.isGuest
-                  ? request.guestName
-                  : `${request.createdFor?.firstName} ${request.createdFor?.lastName}`
-              } created a new gatepass request (${request.gatepassType.join(
-                " and "
-              )}${
-                request.vehicle ? `, Vehicle: ${request.vehicle.name}` : ""
-              }). Please log in to the Gatepass System to review and take action. This is an automated notification.`,
-            })
+          // if (emailRecipients.length > 0)
+          //   transporter.sendMail({
+          //     from: `"C-ONE Gatepass Notification" <development@c-one.ph>`,
+          //     to: emailRecipients,
+          //     subject: "🚀 New Gatepass Request",
+          //     text: `C-ONE GATEPASS: ${
+          //       request.isGuest
+          //         ? request.guestName
+          //         : `${request.createdFor?.firstName} ${request.createdFor?.lastName}`
+          //     } created a new gatepass request (${request.gatepassType.join(
+          //       " and "
+          //     )}${
+          //       request.vehicle ? `, Vehicle: ${request.vehicle.name}` : ""
+          //     }). Please log in to the Gatepass System to review and take action. This is an automated notification.`,
+          //   })
         }
 
         events.emit("update", {
