@@ -19,7 +19,7 @@ export const transporter = nodemailer.createTransport({
 })
 
 // Every 3 hours
-cron.schedule("0 0 */3 * * *", async () => {
+cron.schedule("0,30 * * * *", async () => {
   try {
     const now = new Date()
     // Delete expired requests older than 3 days
@@ -36,7 +36,7 @@ cron.schedule("0 0 */3 * * *", async () => {
     const setExpire = await Request.updateMany(
       {
         requestStatus: { $in: ["pending", "endorsed"] },
-        expectedDeparture: { $lt: subDays(now, 3) },
+        expectedDeparture: { $lt: subDays(now, 1) },
       },
       { $set: { requestStatus: "expired" } }
     )
