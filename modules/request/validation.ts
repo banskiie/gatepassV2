@@ -30,10 +30,26 @@ export const RequestSchema = z
       )
       .optional(),
     vehicle: z.string().optional().nullable(),
-    expectedDeparture: z.date(),
-    expectedReturn: z.date().optional(),
+    expectedDeparture: z.date({ error: "Invalid departure date" }),
+    expectedReturn: z.date({ error: "Invalid return date" }),
   })
   .superRefine((data, ctx) => {
+    if (data.expectedDeparture && data.expectedReturn) {
+      if (data.expectedReturn < data.expectedDeparture) {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          message: "Return date cannot be before departure date",
+          path: ["expectedReturn"],
+        })
+      }
+      if (data.expectedDeparture > data.expectedReturn) {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          message: "Departure date cannot be after return date",
+          path: ["expectedDeparture"],
+        })
+      }
+    }
     if (data.items && data?.items.length) {
       data.items.forEach((item, idx) => {
         if (!item.name || item.name.trim() === "") {

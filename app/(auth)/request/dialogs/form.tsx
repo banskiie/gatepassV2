@@ -54,7 +54,7 @@ import {
 } from "@/components/ui/command"
 import { cn } from "@/lib/utils"
 import { useFetchBranchOptions } from "@/modules/branch/hooks"
-import { addHours } from "date-fns"
+import { addDays, addHours } from "date-fns"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { useFetchVehicleOptions } from "@/modules/vehicle/hooks"
 import { Separator } from "@/components/ui/separator"
@@ -92,7 +92,7 @@ const FormWarning = ({
   return (
     <AlertDialog open={open} onOpenChange={setOpen}>
       <AlertDialogTrigger asChild>
-        <Button className="md:w-20 w-full" disabled={loading} type="button">
+        <Button disabled={loading} type="button">
           {loading ? <Loader2 className="animate-spin" /> : "Submit"}
         </Button>
       </AlertDialogTrigger>
@@ -199,8 +199,10 @@ const FormDialog = ({ id, refetch }: { id?: string; refetch?: () => void }) => {
       guestName: "",
       gatepassType: ["itinerary"],
       startingBranch: user?.branch?._id.toString() || "",
-      expectedDeparture: new Date(),
-      expectedReturn: new Date(addHours(new Date(), 4)),
+      // expectedDeparture: new Date(),
+      // expectedReturn: addHours(new Date(), 8),
+      expectedDeparture: undefined,
+      expectedReturn: undefined,
       hasItems: false,
       hasVehicle: false,
       vehicle: null,
@@ -274,8 +276,10 @@ const FormDialog = ({ id, refetch }: { id?: string; refetch?: () => void }) => {
   const onClose = () => {
     form.reset({
       ...form.formState.defaultValues,
-      expectedDeparture: new Date(),
-      expectedReturn: new Date(addHours(new Date(), 4)),
+      // expectedDeparture: new Date(),
+      // expectedReturn: new Date(addHours(new Date(), 4)),
+      expectedDeparture: undefined,
+      expectedReturn: undefined,
       gatepassType: ["itinerary"],
       createdFor: user?._id.toString() || "",
     })
@@ -299,6 +303,7 @@ const FormDialog = ({ id, refetch }: { id?: string; refetch?: () => void }) => {
         </DialogTrigger>
       )}
       <DialogContent
+        className="w-full md:min-w-[640px]"
         onOpenAutoFocus={(e) => e.preventDefault()}
         onInteractOutside={(e) => e.preventDefault()}
         showCloseButton={false}
@@ -320,7 +325,7 @@ const FormDialog = ({ id, refetch }: { id?: string; refetch?: () => void }) => {
                 </TabsTrigger>
               </TabsList>
               <TabsContent value="info">
-                <div className="grid grid-cols-2 gap-3 mt-2 mb-4 h-[60vh] overflow-y-auto content-start">
+                <div className="grid grid-cols-2 gap-3 mt-2 mb-4 h-[60vh] overflow-y-auto place-content-start">
                   {form.watch("isGuest") ? (
                     <FormField
                       control={form.control}
@@ -605,7 +610,10 @@ const FormDialog = ({ id, refetch }: { id?: string; refetch?: () => void }) => {
                     name="expectedDeparture"
                     render={({ field }) => (
                       <FormItem
-                        className={cn(isImportantLeave ? "col-span-2" : "")}
+                        className={cn(
+                          isImportantLeave ? "col-span-2" : "",
+                          "flex flex-col justify-start"
+                        )}
                       >
                         <FormLabel>Expected Departure</FormLabel>
                         <FormControl>
@@ -631,6 +639,16 @@ const FormDialog = ({ id, refetch }: { id?: string; refetch?: () => void }) => {
                                 )
                               )
                               field.onChange(localDate)
+                              if (
+                                form.watch("expectedDeparture") >
+                                  form.watch("expectedReturn") ||
+                                !form.watch("expectedReturn")
+                              ) {
+                                form.setValue(
+                                  "expectedReturn",
+                                  addHours(localDate, 6)
+                                )
+                              }
                             }}
                             type="datetime-local"
                             placeholder="Name"
@@ -646,7 +664,7 @@ const FormDialog = ({ id, refetch }: { id?: string; refetch?: () => void }) => {
                       control={form.control}
                       name="expectedReturn"
                       render={({ field }) => (
-                        <FormItem>
+                        <FormItem className="flex flex-col justify-start">
                           <FormLabel>Expected Return</FormLabel>
                           <FormControl>
                             <Input
@@ -670,6 +688,20 @@ const FormDialog = ({ id, refetch }: { id?: string; refetch?: () => void }) => {
                                     }
                                   )
                                 )
+                                const expectedDeparture =
+                                  form.watch("expectedDeparture")
+                                if (
+                                  expectedDeparture &&
+                                  localDate < new Date(expectedDeparture)
+                                ) {
+                                  form.setError("expectedReturn", {
+                                    message:
+                                      "Return cannot be earlier than departure.",
+                                  })
+                                  return
+                                } else {
+                                  form.clearErrors("expectedReturn")
+                                }
                                 field.onChange(localDate)
                               }}
                               type="datetime-local"
@@ -1176,7 +1208,7 @@ const FormDialog = ({ id, refetch }: { id?: string; refetch?: () => void }) => {
                 </div>
               </TabsContent>
             </Tabs>
-            <DialogFooter>
+            <DialogFooter className="flex flex-col md:flex-row">
               <DialogClose asChild>
                 <Button
                   variant="outline"

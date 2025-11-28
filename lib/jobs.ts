@@ -49,32 +49,32 @@ cron.schedule("0,30 * * * *", async () => {
     // Auto complete approved or departed requests
     // Non-business trip: 1 after expected return
     // Business trip: 7 days after expected return
-    const completeRes = await Request.updateMany(
-      {
-        $or: [
-          {
-            $and: [
-              { isBusinessTrip: false },
-              { requestStatus: { $in: ["approved", "departed"] } },
-              { expectedReturn: { $lt: subDays(now, 1) } },
-            ],
-          },
-          {
-            $and: [
-              { isBusinessTrip: true },
-              { requestStatus: { $in: ["approved", "departed"] } },
-              { expectedReturn: { $lt: subDays(now, 7) } },
-            ],
-          },
-        ],
-      },
-      { $set: { requestStatus: "completed" } }
-    )
-    if (completeRes.modifiedCount > 0)
-      console.log(
-        `[CRON] ${completeRes.modifiedCount} approved or departed requests completed successfully on`,
-        now.toISOString()
-      )
+    // const completeRes = await Request.updateMany(
+    //   {
+    //     $or: [
+    //       {
+    //         $and: [
+    //           { isBusinessTrip: false },
+    //           { requestStatus: { $in: ["approved", "departed"] } },
+    //           { expectedReturn: { $lt: subDays(now, 1) } },
+    //         ],
+    //       },
+    //       {
+    //         $and: [
+    //           { isBusinessTrip: true },
+    //           { requestStatus: { $in: ["approved", "departed"] } },
+    //           { expectedReturn: { $lt: subDays(now, 7) } },
+    //         ],
+    //       },
+    //     ],
+    //   },
+    //   { $set: { requestStatus: "completed" } }
+    // )
+    // if (completeRes.modifiedCount > 0)
+    //   console.log(
+    //     `[CRON] ${completeRes.modifiedCount} approved or departed requests completed successfully on`,
+    //     now.toISOString()
+    //   )
   } catch (err) {
     console.error("[CRON] Failed to delete expired requests:", err)
   }
