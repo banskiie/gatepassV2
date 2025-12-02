@@ -98,7 +98,7 @@ const EndorseDialog = ({
           {request?.startingBranch ? (
             <div className="flex flex-col gap-0.5">
               <Label>Destination</Label>
-              <span className="text-muted-foreground w-112 break-words whitespace-pre-line">
+              <span className="text-muted-foreground lg:w-112 break-words whitespace-pre-line">
                 {request?.startingBranch?.name} &rarr;{" "}
                 {request?.purposes
                   ?.map(
@@ -112,7 +112,7 @@ const EndorseDialog = ({
           {request?.purposes.length ? (
             <div className="flex flex-col gap-0.5">
               <Label>Reason</Label>
-              <span className="text-muted-foreground w-112 break-words whitespace-pre-line">
+              <span className="text-muted-foreground lg:w-112 break-words whitespace-pre-line">
                 {request?.purposes
                   ?.map(
                     (p: { reason: string; destination: string }) => p.reason

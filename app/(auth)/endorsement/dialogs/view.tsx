@@ -128,7 +128,7 @@ const ViewDialog = ({
                   idx: number
                 ) => (
                   <span
-                    className="text-muted-foreground w-112 text-wrap break-words whitespace-pre-line"
+                    className="text-muted-foreground lg:w-112 text-wrap break-words whitespace-pre-line"
                     key={idx}
                   >
                     {t.destination} → {t.reason}
