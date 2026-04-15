@@ -7,7 +7,7 @@ import CryptoJS from "crypto-js"
 const client = new ApolloClient({
   link: new HttpLink({ uri: process.env.NEXT_PUBLIC_GRAPHQL_ADDRESS }),
   cache: new InMemoryCache(),
-})
+}) 
 
 export const options: NextAuthOptions = {
   providers: [
